@@ -404,9 +404,11 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
         <div class="fg"><label for="o-temperatura">Temperatura</label><select id="o-temperatura" title="Automática: até 15 dias Quente, até 30 Morno, depois Frio; avançar de etapa volta a Quente. Escolha outra para fixar na mão."></select></div>
         <div class="fg"><label for="o-previsao">Previsão de fechamento</label><input id="o-previsao" type="date" oninput="mostrarPrazoNaFicha()" onchange="mostrarPrazoNaFicha()" title="Quando o cliente deve fechar e pagar.">
           <span id="o-previsao-dica" style="font-size:11.5px;color:var(--gray-5)"></span></div>
-        <div class="fg"><label for="o-pagamento">Forma de pagamento</label><select id="o-pagamento" onchange="mostrarRecebimentoNaFicha()"></select></div>
-        <div class="fg"><label for="o-parcelas">Parcelas</label><input id="o-parcelas" type="number" min="1" max="60" step="1" placeholder="1 (à vista)" oninput="mostrarRecebimentoNaFicha()"></div>
-        <div class="fg span2" style="margin-top:-6px"><span id="o-recebimento-dica" style="font-size:11.5px;color:var(--gray-5)"></span></div>
+        <!-- Forma de pagamento e Parcelas escondidas a pedido do Vitor (17/12/2026).
+             Continuam na página para manter o que já está gravado em cada negócio. -->
+        <div class="fg" style="display:none"><label for="o-pagamento">Forma de pagamento</label><select id="o-pagamento" onchange="mostrarRecebimentoNaFicha()"></select></div>
+        <div class="fg" style="display:none"><label for="o-parcelas">Parcelas</label><input id="o-parcelas" type="number" min="1" max="60" step="1" placeholder="1 (à vista)" oninput="mostrarRecebimentoNaFicha()"></div>
+        <div class="fg span2" style="display:none;margin-top:-6px"><span id="o-recebimento-dica" style="font-size:11.5px;color:var(--gray-5)"></span></div>
         <div class="fg span2" id="o-motivo-cx" style="display:none"><label for="o-motivo">Por que perdemos *</label><select id="o-motivo"></select></div>
         <div class="fg span2"><label for="o-contexto">Contextualização *</label>
           <textarea id="o-contexto" maxlength="300" placeholder="O que o cliente quer + o que já foi feito + o que está pendente e com quem. Ex.: Cliente quer 6 janelas pretas. Orçamento enviado em 05/12; aguardando retorno dele, que decide após o fim do mês."></textarea></div>
@@ -563,7 +565,6 @@ const ETAPAS_ORCAMENTO_PADRAO=[
   {id:'revisao',   nome:'Revisão / alteração',  cor:'roxo',     tipo:'aberta', funil:'orcamentos'}
 ];
 const ETAPAS_PADRAO=[
-  {id:'contato',    nome:'Primeiro contato',  cor:'ambar',    tipo:'aberta',  funil:'vendas'},
   {id:'visita',     nome:'Visita / medição',  cor:'azul',     tipo:'aberta',  funil:'vendas'},
   {id:'orcamento',  nome:'Orçamento enviado', cor:'roxo',     tipo:'aberta',  funil:'vendas'},
   {id:'negociacao', nome:'Negociação',        cor:'teal',     tipo:'aberta',  funil:'vendas'},
@@ -583,6 +584,8 @@ const IMPEDIMENTOS=[
   {id:'infotecnica', nome:'Falta informação técnica'},
   {id:'semresposta', nome:'Cliente sem resposta'},
   {id:'aguardando',  nome:'Aguardando cliente'},
+  {id:'projeto',     nome:'Mudou o projeto'},   // pedido do Vitor, 17/12/2026
+  {id:'concorrencia',nome:'Concorrência'},      // pedido do Vitor, 17/12/2026
   {id:'nenhum',      nome:'Nenhum'}
 ];
 function impedimentoDe(id){ return IMPEDIMENTOS.find(function(x){ return x.id===id; })||null; }
@@ -1176,6 +1179,30 @@ function alvoDoNegocio(o){
 
 // ================= DADOS =================
 function etapasPadraoNovas(){ return ETAPAS_ORCAMENTO_PADRAO.concat(ETAPAS_PADRAO).map(function(e){ return Object.assign({},e); }); }
+// ETAPA "PRIMEIRO CONTATO" RETIRADA (pedido do Ander, 17/12/2026: "nao esta
+// agregando"). Os negocios nela vao para "Visita / medicao" (escolha do Ander),
+// com uma anotacao fixa no historico. Sem marca: roda sempre e nao acha nada
+// depois da primeira vez. A lista de etapas so fica gravada quando admin ou
+// gerente salva (o Worker guarda a do banco nas gravacoes do vendedor); ate la
+// a tela tira de novo. Etapa criada no Cadastros tem id aleatorio ('e...'),
+// entao isto nunca apaga uma etapa nova com o mesmo nome.
+const ETAPA_RETIRADA='contato', ETAPA_NO_LUGAR='visita';
+function tirarPrimeiroContato(d){
+  if(!d.etapas.some(function(e){ return e && e.id===ETAPA_RETIRADA; })) return;
+  const destino=d.etapas.find(function(e){ return e && e.id===ETAPA_NO_LUGAR; }) ||
+    d.etapas.find(function(e){ return e && e.id!==ETAPA_RETIRADA && (e.funil||'vendas')==='vendas' && e.tipo==='aberta'; });
+  if(!destino) return;   // sem outra coluna em aberto: deixa como esta
+  d.oportunidades.forEach(function(o){
+    if(!o || o.etapa!==ETAPA_RETIRADA) return;
+    o.etapa=destino.id;
+    if(!Array.isArray(o.notas)) o.notas=[];
+    const idNota='retirada-contato-'+o.id;
+    if(!o.notas.some(function(n){ return n && n.id===idNota; }))
+      o.notas.push({id:idNota, ts:new Date().toISOString(), por:'Sistema', tipo:'etapa',
+        texto:'"Primeiro contato" → "'+destino.nome+'" (a etapa Primeiro contato foi retirada).'});
+  });
+  d.etapas=d.etapas.filter(function(e){ return !e || e.id!==ETAPA_RETIRADA; });
+}
 function arrumar(d){
   if(!d||typeof d!=='object') d={};
   if(!Array.isArray(d.oportunidades)) d.oportunidades=[];
@@ -1198,6 +1225,7 @@ function arrumar(d){
     });
     d.etapasVendas2=true;
   }
+  tirarPrimeiroContato(d);
   if(!Array.isArray(d.origens)||!d.origens.length) d.origens=ORIGENS_PADRAO.slice();
   if(!Array.isArray(d.motivosPerda)||!d.motivosPerda.length) d.motivosPerda=MOTIVOS_PADRAO.slice();
   return d;
@@ -1661,6 +1689,8 @@ async function perguntarContatoWhats(){
 function janelaContatoWhats(cliente, opcoes){
   opcoes=opcoes||{};
   const comResposta=opcoes.comResposta!==false;
+  // opcoes.negocio: mostra o campo Etapa (so no "✓ Feito").
+  const neg=opcoes.negocio||null;
   return new Promise(function(resolve){
     const j=document.createElement('dialog');
     j.style.cssText='border:0;padding:0;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.25);'+
@@ -1681,6 +1711,21 @@ function janelaContatoWhats(cliente, opcoes){
           '<label style="'+rotulo+'">'+(comResposta?'Observação (opcional)':'O que ficou combinado? (opcional)')+
             '<textarea data-o maxlength="300" rows="3" placeholder="Ex.: vai falar com o marido e responde na segunda" style="'+campo+';resize:vertical"></textarea></label>'+
         '</div>'+
+        // Etapa no "✓ Feito" (pedido do Vitor, 17/12/2026): as mesmas da ficha.
+        (neg?'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #EEF0F2">'+
+          '<label style="display:block;font-size:12px;color:#5A6370">Etapa do negócio'+
+            '<select data-e style="'+campo+'"></select></label>'+
+          '<label data-vcx style="display:none;margin-top:10px;font-size:12px;color:#5A6370">Valor do negócio (R$) *'+
+            '<input data-v type="text" inputmode="decimal" placeholder="Ex.: 12.500,00" style="'+campo+'"></label>'+
+          // So no Perdido (pedido do Vitor, 17/12/2026): a lista (vai para o
+          // Relatorio) e o texto do porque (vai para "Contatos feitos").
+          '<div data-mcx style="display:none">'+
+            '<label style="display:block;margin-top:10px;font-size:12px;color:#5A6370">Por que perdemos *'+
+              '<select data-mo style="'+campo+'"><option value="">Escolha…</option></select></label>'+
+            '<label style="display:block;margin-top:10px;font-size:12px;color:#5A6370">Motivo da perda: conte o porquê *'+
+              '<textarea data-ctx maxlength="300" rows="3" placeholder="Ex.: fechou com outra empresa porque o prazo era menor" style="'+campo+';resize:vertical"></textarea></label>'+
+          '</div>'+
+        '</div>':'')+
         '<div data-px style="margin-top:14px;padding-top:12px;border-top:1px solid #EEF0F2">'+
           '<div style="font-size:13px;font-weight:600;margin-bottom:4px">Próximo contato</div>'+
           '<div style="display:flex;gap:12px;flex-wrap:wrap">'+
@@ -1700,7 +1745,7 @@ function janelaContatoWhats(cliente, opcoes){
         '<button type="button" data-s style="'+btn+'#994B22;background:#B0633A;color:#fff">Salvar</button></div>';
     j.querySelector('[data-m]').textContent=comResposta
       ? 'WhatsApp com '+(cliente||'o cliente')+'. Isso guarda a data da última conversa com o cliente.'
-      : 'Contato feito com '+(cliente||'o cliente')+'.';
+      : 'Contato feito com '+(cliente||'o cliente')+'. Tudo fica na ficha do cliente: o texto em “Contatos feitos” e a data em “Próximo retorno”.';
     const sel=j.querySelector('[data-r]'), qual=j.querySelector('[data-q]'), erro=j.querySelector('[data-erro]');
     const px=j.querySelector('[data-px]'), dt=j.querySelector('[data-d]'), oq=j.querySelector('[data-oq]'), imp=j.querySelector('[data-i]');
     if(sel) respostasContato().forEach(function(x){
@@ -1711,9 +1756,37 @@ function janelaContatoWhats(cliente, opcoes){
     });
     imp.value=impedimentoDe(opcoes.impedimento)?opcoes.impedimento:'';
     dt.min=hojeISO();
+    // Etapa: as do funil do negocio (como na ficha). "Falta informacao" fica de
+    // fora (tem caminho proprio). Quem nao pode mover o cartao ve so a atual.
+    const selE=j.querySelector('[data-e]'), val=j.querySelector('[data-v]'), mot=j.querySelector('[data-mo]');
+    if(selE){
+      const podeMover=podeMoverNoFunil(neg);
+      etapasDoFunil(funilDoNegocio(neg)).filter(function(e){
+        return e.id===neg.etapa || (podeMover && !e.vendedorCompleta);
+      }).forEach(function(e){
+        const op=document.createElement('option'); op.value=e.id; op.textContent=e.nome; selE.appendChild(op);
+      });
+      selE.value=neg.etapa;
+      selE.disabled=!podeMover;
+      (dados.motivosPerda||[]).forEach(function(x){
+        const op=document.createElement('option'); op.value=x; op.textContent=x; mot.appendChild(op);
+      });
+    }
+    const etapaEscolhida=function(){ return selE?etapaDe(selE.value):null; };
+    const encerra=function(){ const e=etapaEscolhida(); return !!(e && e.tipo!=='aberta'); };
+    const pedeValor=function(){ return !!(selE && selE.value!==neg.etapa && faltaNaEtapaNova(neg, selE.value).valor); };
     // Sem resposta escolhida (ou "Nao enviei"), o bloco do proximo contato some.
+    // Negocio encerrado (Fechado/Perdido) tambem nao pede proximo contato.
     const daBaixa=function(){ if(!comResposta) return true; const r=respostaContatoDe(sel.value); return !!(r && r.baixa); };
-    const ajustar=function(){ px.style.display=daBaixa()?'':'none'; };
+    const ajustar=function(){
+      px.style.display=(daBaixa() && !encerra())?'':'none';
+      if(selE){
+        const e=etapaEscolhida();
+        j.querySelector('[data-vcx]').style.display=pedeValor()?'block':'none';
+        j.querySelector('[data-mcx]').style.display=(e && e.tipo==='perdido' && selE.value!==neg.etapa)?'block':'none';
+      }
+    };
+    if(selE) selE.onchange=function(){ erro.style.display='none'; ajustar(); };
     let escolha=null;
     if(sel){
       // "Outros": abre o campo para a vendedora escrever qual foi o retorno.
@@ -1738,14 +1811,34 @@ function janelaContatoWhats(cliente, opcoes){
         if(r.escreve && !escrito){ mostrar('Escreva qual foi o retorno.', qual); return; }
         resposta=r.escreve?Object.assign({},r,{nome:r.nome+': '+escrito}):r;
       }
-      let proximo=null;
-      if(daBaixa()){
+      let proximo=null, mudanca=null;
+      if(selE && selE.value!==neg.etapa){
+        const e=etapaEscolhida();
+        if(!e){ mostrar('Escolha a etapa.', selE); return; }
+        mudanca={etapa:e.id};
+        if(pedeValor()){
+          const n=lerValor(val.value);
+          if(!(Number(n)>0)){ mostrar('Preencha o valor do negócio.', val); return; }
+          mudanca.valor=n;
+        }
+        if(e.tipo==='perdido'){
+          if(!mot.value){ mostrar('Escolha por que o negócio foi perdido.', mot); return; }
+          mudanca.motivoPerda=mot.value;
+          const ctx=j.querySelector('[data-ctx]');
+          const porque=String(ctx.value||'').trim().slice(0,300);
+          if(!porque){ mostrar('Conte o porquê da perda.', ctx); return; }
+          mudanca.porque=porque;
+        }
+      }
+      if(encerra()){
+        proximo={data:'', oque:'', impedimento:''};
+      } else if(daBaixa()){
         const d=String(dt.value||'');
         if(d && d<hojeISO()){ mostrar('A data do próximo contato não pode ser antes de hoje.', dt); return; }
         if(!impedimentoDe(imp.value)){ mostrar('Escolha o impedimento (se nada segura o negócio, escolha "Nenhum").', imp); return; }
         proximo={data:d, oque:String(oq.value||'').trim().slice(0,140), impedimento:imp.value};
       }
-      escolha={resposta:resposta, obs:String(j.querySelector('[data-o]').value||'').trim().slice(0,300), proximo:proximo};
+      escolha={resposta:resposta, obs:String(j.querySelector('[data-o]').value||'').trim().slice(0,300), proximo:proximo, mudanca:mudanca};
       j.close();
     };
     j.querySelector('[data-c]').onclick=function(){ j.close(); };
@@ -2785,16 +2878,27 @@ async function retornoFeito(id){
   const o=ativos().find(function(x){ return x.id===id; });
   if(!o) return;
   // Mesma janela do WhatsApp (11/12/2026): baixa o retorno e pede o proximo.
-  const r=await janelaContatoWhats(o.cliente, {comResposta:false, impedimento:o.impedimento||''});
+  // Desde 17/12/2026 a janela tambem muda a etapa (pedido do Vitor).
+  const r=await janelaContatoWhats(o.cliente, {comResposta:false, impedimento:o.impedimento||'', negocio:o});
   if(!r || !r.proximo) return;
+  const etapaNova=r.mudanca?etapaDe(r.mudanca.etapa):null;
   await alterar(function(base){
     const alvo=(base.oportunidades||[]).find(function(x){ return x.id===id; });
     if(!alvo) return false;
     if(!Array.isArray(alvo.notas)) alvo.notas=[];
     alvo.notas.push({id:novoId(), ts:agoraISO(), por:usuario,
-      texto:'Retorno feito'+(alvo.retornoOQue?' ('+alvo.retornoOQue+')':'')+(r.obs?': '+r.obs:'')+textoDoProximo(r.proximo)});
+      texto:'Retorno feito'+(alvo.retornoOQue?' ('+alvo.retornoOQue+')':'')+(r.obs?': '+r.obs:'')+
+        (r.mudanca && r.mudanca.porque?' · Motivo da perda ('+r.mudanca.motivoPerda+'): '+r.mudanca.porque:'')+
+        (etapaNova && etapaNova.tipo!=='aberta'?'':textoDoProximo(r.proximo))});
+    // A etapa vem antes da baixa: aplicarEtapa zera o impedimento da etapa antiga.
+    if(etapaNova){
+      aplicarEtapa(alvo, etapaNova.id);
+      if(r.mudanca.valor) alvo.valor=r.mudanca.valor;
+      if(etapaNova.tipo==='perdido') alvo.motivoPerda=r.mudanca.motivoPerda;
+    }
     darBaixaNoRetorno(alvo, r.proximo);
-  },{acao:'fez o retorno', alvo:alvoDoNegocio(o), detalhe:r.proximo.data?'próximo: '+fmtData(r.proximo.data):''});
+  },{acao:'fez o retorno', alvo:alvoDoNegocio(o),
+     detalhe:[etapaNova?'etapa: '+etapaNova.nome:'', r.proximo.data?'próximo: '+fmtData(r.proximo.data):''].filter(Boolean).join(' · ')});
 }
 
 function htmlLixeira(){
