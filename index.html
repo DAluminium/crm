@@ -119,6 +119,56 @@ table.tab tbody tr:hover{background:var(--teal-light)}
 .secao:first-child{border-top:none;padding-top:0;margin-top:0}
 .marca{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer}
 .marca input{width:auto;margin-top:3px;flex:none}
+/* Ficha do negocio ja cadastrado (modelo do Vitor, 17/12/2026). O negocio novo
+   nao tem a classe ficha-existente e fica como antes. */
+#ficha-ov:not(.ficha-existente) .so-existente{display:none !important}
+#ficha-ov.ficha-existente .so-novo{display:none !important}
+#ficha-ov .modal-body>div>.secao:first-child{border-top:1px solid var(--gray-2);padding-top:12px;margin-top:16px}
+#ficha-ov.ficha-existente .modal-body{display:flex;flex-direction:column}
+#ficha-ov.ficha-existente #o-aviso-funil{order:0}
+#ficha-ov.ficha-existente #f-cartao{order:1}
+#ficha-ov.ficha-existente #b-cliente{order:2;display:none}
+#ficha-ov.ficha-existente #f-abas{order:3}
+#ficha-ov.ficha-existente #b-negocio{order:4}
+#ficha-ov.ficha-existente #b-retorno{order:5}
+#ficha-ov.ficha-existente #b-contatos{order:6}
+#ficha-ov.ficha-existente #b-anexos{order:7}
+#ficha-ov.ficha-existente #b-obs{order:8}
+#ficha-ov.ficha-existente #b-indicacao{order:9}
+#ficha-ov.ficha-existente #b-autoriza{order:10}
+#ficha-ov.ficha-existente #o-quem{order:11}
+/* "Gerar contrato na Obra" continua so no negocio Fechado (escolha do Ander,
+   17/12/2026): e o unico lugar do sistema que leva o negocio para a Obra. */
+#ficha-ov.ficha-existente #b-negocio>.secao:first-child,
+#ficha-ov.ficha-existente #b-obs>.secao:first-child{border-top:none;padding-top:0;margin-top:6px}
+#ficha-ov.ficha-existente [data-aba]{display:none}
+#ficha-ov.ficha-existente[data-aba-ativa="comercial"] [data-aba="comercial"],
+#ficha-ov.ficha-existente[data-aba-ativa="anexos"] [data-aba="anexos"],
+#ficha-ov.ficha-existente[data-aba-ativa="mais"] [data-aba="mais"]{display:block}
+#ficha-ov.ficha-existente[data-aba-ativa="contatos"] #b-contatos{display:flex;flex-direction:column}
+#ficha-ov.ficha-existente #o-nota-linha{order:-1;margin:0 0 10px}
+#ficha-ov.ficha-existente.editando-cadastro #f-cartao{display:none}
+#ficha-ov.ficha-existente.editando-cadastro #b-cliente{display:block;border:1px solid var(--teal-dark);border-radius:10px;padding:12px 14px}
+.f-cartao{display:flex;align-items:center;gap:12px;border:1px solid var(--gray-2);border-radius:10px;padding:12px 14px}
+.f-avatar{width:42px;height:42px;border-radius:50%;background:var(--teal-dark);color:white;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.f-cartao-txt{flex:1;min-width:0}
+.f-cartao-nome{font-weight:700;font-size:15px;word-break:break-word}
+.f-cartao-linha{font-size:12.5px;color:var(--gray-5);margin-top:3px;line-height:1.5}
+.f-cartao-linha b{color:var(--gray-6)}
+.f-cartao-btns{display:flex;gap:6px;flex:none}
+.f-cad-topo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--teal-dark)}
+.ficha-abas{background:var(--gray-1);box-shadow:none;padding:4px;margin:14px 0 2px;align-self:flex-start}
+.ficha-abas .view-btn{font-size:13px;padding:7px 14px}
+.ficha-abas em{font-style:normal;font-size:11px;background:var(--gray-2);color:var(--gray-6);border-radius:10px;padding:1px 7px;margin-left:4px}
+.ficha-abas .view-btn.active em{background:rgba(255,255,255,.25);color:white}
+.ficha-abas em:empty{display:none}
+#ficha-ov .campo-falta{border-color:var(--red) !important;box-shadow:0 0 0 2px var(--red-light)}
+@media(max-width:700px){
+  .f-cartao{flex-wrap:wrap}
+  .f-cartao-btns{width:100%;justify-content:flex-end}
+  .ficha-abas{align-self:stretch}
+  .ficha-abas .view-btn{flex:1;padding:7px 4px}
+}
 
 .aviso{background:var(--amber-light);border:1px solid var(--amber-mid);border-radius:8px;padding:11px 13px;font-size:12.5px;color:var(--gray-6);line-height:1.5;margin-bottom:12px}
 .lgpd{background:var(--blue-light);border:1px solid #c5d8f0;border-radius:8px;padding:9px 12px;font-size:12px;color:var(--gray-6);line-height:1.5;margin-bottom:12px}
@@ -288,6 +338,7 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
         <button class="view-btn" id="vb-funil" onclick="setView('funil')">Quadro</button>
         <button class="view-btn" id="vb-lista" onclick="setView('lista')">Lista</button>
         <button class="view-btn" id="vb-retornos" onclick="setView('retornos')">Retornos<span id="conta-retornos"></span></button>
+        <button class="view-btn" id="vb-parados" data-so-gestor onclick="setView('parados')" title="Negócios em aberto sem mudar de etapa há muito tempo">Parados<span id="conta-parados"></span></button>
         <button class="view-btn" id="vb-relatorio" onclick="setView('relatorio')">Relatório</button>
         <button class="view-btn" id="vb-lixeira" data-so-gestor onclick="setView('lixeira')">Lixeira</button>
         <button class="view-btn" id="vb-solicitacoes" style="display:none" onclick="setView('solicitacoes')">Solicitações<span id="conta-solicitacoes"></span></button>
@@ -375,7 +426,21 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
       <!-- Aviso de LGPD tirado da tela a pedido do Ander (13/10/2026): proteger o dado e
            tarefa do sistema, nao de quem digita. O alerta de CPF digitado continua. -->
 
-      <div class="secao">Cliente</div>
+      <!-- FICHA DO NEGOCIO JA CADASTRADO (modelo do Vitor, 17/12/2026): cartao do
+           cliente, lapis e abas. So muda o layout: todos os campos e IDs continuam
+           na pagina, e o negocio novo segue com o formulario completo. -->
+      <div class="f-cartao so-existente" id="f-cartao">
+        <div class="f-avatar" id="f-avatar"></div>
+        <div class="f-cartao-txt"><div class="f-cartao-nome" id="f-cartao-nome"></div><div class="f-cartao-linha" id="f-cartao-linha"></div></div>
+        <div class="f-cartao-btns">
+          <button type="button" class="btn btn-whats btn-sm" id="f-cartao-whats" onclick="whatsDaFicha()" title="Abrir conversa no WhatsApp">WhatsApp</button>
+          <button type="button" class="btn btn-outline btn-sm" id="f-cartao-lapis" onclick="abrirCadastroFicha()" title="Editar as informações cadastrais">✏️</button>
+        </div>
+      </div>
+      <div id="b-cliente">
+      <div class="f-cad-topo so-existente"><span>✏️ Informações cadastrais</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="concluirCadastroFicha()">✓ Concluir edição</button></div>
+      <div class="secao so-novo">Cliente</div>
       <div class="form-grid">
         <div class="fg span2"><label for="o-cliente">Nome do cliente ou da obra *</label><input id="o-cliente" maxlength="120"></div>
         <div class="fg"><label for="o-telefone">Telefone / WhatsApp *</label>
@@ -390,9 +455,18 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
         <div class="fg"><label for="o-vendedor">Vendedor</label><select id="o-vendedor"></select>
           <span class="dica" id="o-vendedor-dica"></span></div>
       </div>
+      <div class="dica so-existente" style="margin-top:8px;font-size:11.5px;color:var(--gray-4)">“Concluir edição” só fecha o bloco e atualiza o cartão. Quem grava é o <b>Salvar</b> do rodapé. Cancelar desfaz tudo.</div>
+      </div>
+      <div class="view-switch ficha-abas so-existente" id="f-abas">
+        <button type="button" class="view-btn" data-aba-btn="comercial" onclick="mostrarAbaFicha('comercial')">Comercial</button>
+        <button type="button" class="view-btn" data-aba-btn="contatos" onclick="mostrarAbaFicha('contatos')">Contatos <em id="f-n-contatos"></em></button>
+        <button type="button" class="view-btn" data-aba-btn="anexos" onclick="mostrarAbaFicha('anexos')">Anexos <em id="f-n-anexos"></em></button>
+        <button type="button" class="view-btn" data-aba-btn="mais" onclick="mostrarAbaFicha('mais')">Mais</button>
+      </div>
 
+      <div id="b-negocio" data-aba="comercial">
       <div class="secao">Negócio</div>
-      <div class="form-grid">
+      <div class="form-grid" id="o-negocio-grid">
         <div class="fg span2"><label for="o-interesse">O que o cliente quer</label><textarea id="o-interesse" placeholder="Ex.: 6 janelas de correr pretas e porta de entrada pivotante"></textarea></div>
         <div class="fg span2"><label>Funil</label>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -413,6 +487,8 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
         <div class="fg span2"><label for="o-contexto">Contextualização *</label>
           <textarea id="o-contexto" maxlength="300" placeholder="O que o cliente quer + o que já foi feito + o que está pendente e com quem. Ex.: Cliente quer 6 janelas pretas. Orçamento enviado em 05/12; aguardando retorno dele, que decide após o fim do mês."></textarea></div>
       </div>
+      </div>
+      <div id="b-indicacao" data-aba="mais">
 
       <!-- Indicacao (ideia do Evoluti, 14/10/2026): muitos negocios vem de
            arquiteto e engenheiro, e a comissao deles sai daqui (Relatorio).
@@ -425,24 +501,33 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
         <div class="fg"><span class="dica">Deixe em branco se ninguém indicou. A comissão é calculada sobre o valor do negócio fechado, no <b>Relatório</b>.</span></div>
       </div>
       <datalist id="lista-indicadores"></datalist>
-
-      <div class="secao">Próximo retorno</div>
-      <div class="form-grid">
-        <div class="fg"><label for="o-retorno">Quando</label><input id="o-retorno" type="date"></div>
-        <div class="fg"><label for="o-retorno-oque">O que fazer</label><input id="o-retorno-oque" maxlength="140" placeholder="Ex.: ligar para saber se aprovou o orçamento"></div>
-        <div class="fg"><label for="o-impedimento">Impedimento *</label><select id="o-impedimento"><option value="">—</option></select></div>
-        <div class="fg span2"><span class="dica">No dia marcado o negócio aparece em <b>Retornos</b> e o CRM avisa ao abrir. Deixe em branco se não houver retorno combinado.</span></div>
       </div>
 
-      <div class="secao">Contatos feitos</div>
+      <div id="b-retorno" data-aba="comercial">
+      <div class="secao">Próximo retorno</div>
+      <div class="form-grid" id="o-retorno-grid">
+        <div class="fg"><label for="o-retorno">Quando</label><input id="o-retorno" type="date"></div>
+        <div class="fg"><label for="o-retorno-oque">O que fazer</label><input id="o-retorno-oque" maxlength="140" placeholder="Ex.: ligar para saber se aprovou o orçamento"></div>
+        <div class="fg" id="fg-impedimento"><label for="o-impedimento">Impedimento *</label><select id="o-impedimento" onchange="mostrarImpedimentoOutro()"><option value="">—</option></select>
+          <input id="o-impedimento-outro" maxlength="120" placeholder="Qual? Escreva o que está segurando o negócio" style="display:none;margin-top:6px"></div>
+        <div class="fg span2" id="fg-retorno-dica"><span class="dica">No dia marcado o negócio aparece em <b>Retornos</b> e o CRM avisa ao abrir. Deixe em branco se não houver retorno combinado.</span></div>
+      </div>
+
+      </div>
+
+      <div id="b-contatos" data-aba="contatos">
+      <div class="secao so-novo">Contatos feitos</div>
       <div id="o-notas"></div>
-      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <div id="o-nota-linha" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
         <select id="o-nota-tipo" class="filtro" title="Como foi este contato"></select>
         <input id="o-nota" class="busca" placeholder="Ex.: Liguei, pediu desconto de 5%" maxlength="400" onkeydown="if(event.key==='Enter'){event.preventDefault();anotar();}">
         <button type="button" class="btn btn-outline" onclick="anotar()">Anotar</button>
       </div>
 
-      <div class="secao">Anexos</div>
+      </div>
+
+      <div id="b-anexos" data-aba="anexos">
+      <div class="secao so-novo">Anexos</div>
       <div id="o-docs"></div>
       <div id="o-docs-acoes" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center">
         <label class="btn btn-outline btn-sm" for="o-doc-arquivo" id="o-doc-btn" style="cursor:pointer">📎 Anexar arquivo</label>
@@ -452,15 +537,25 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
       </div>
       <div class="dica" id="o-docs-dica" style="font-size:11.5px;color:var(--gray-4);margin-top:4px">Arquivo até 100 MB (arquivo grande demora mais para subir).</div>
 
-      <div class="secao">Observações e autorização</div>
+      </div>
+
+      <div id="b-obs" data-aba="mais">
+      <div class="secao"><span class="so-novo">Observações e autorização</span><span class="so-existente">Observações</span></div>
       <div class="form-grid">
-        <div class="fg span2"><label for="o-obs">Observações</label><textarea id="o-obs" maxlength="2000"></textarea></div>
+        <div class="fg span2"><label for="o-obs" class="so-novo">Observações</label><textarea id="o-obs" maxlength="2000" oninput="contarObsFicha()"></textarea>
+          <div class="so-existente" style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--gray-4)"><span>Pode escrever e apagar à vontade. Grava ao clicar em <b>Salvar</b>.</span><span id="o-obs-conta"></span></div></div>
+      </div>
+      </div>
+      <div id="b-autoriza" data-aba="mais">
+      <div class="secao so-existente">Autorização</div>
+      <div class="form-grid" style="margin-top:11px">
         <div class="fg span2">
           <label class="marca"><input type="checkbox" id="o-solutio"> <span>Orçamento <b>Solutio</b> — enviar para o CRM da Solutio Representações.<br><span class="dica">Vai para a Solutio tudo o que ela precisa para orçar: cliente, telefone, e-mail, endereço, o que o cliente quer, observações, anotações e anexos. Desmarcou, some de lá.</span></span></label>
         </div>
         <div class="fg span2">
           <label class="marca"><input type="checkbox" id="o-autoriza"> <span>O cliente <b>autorizou</b> receber novidades e promoções da D'Aluminium.<br><span class="dica" id="o-autoriza-dica">Sem essa autorização, não mande propaganda — só fale do orçamento que ele pediu.</span></span></label>
         </div>
+      </div>
       </div>
       <div class="dica" id="o-quem" style="margin-top:14px;font-size:11.5px;color:var(--gray-4)"></div>
     </div>
@@ -591,7 +686,22 @@ const IMPEDIMENTOS=[
   {id:'nenhum',      nome:'Nenhum'}
 ];
 function impedimentoDe(id){ return IMPEDIMENTOS.find(function(x){ return x.id===id; })||null; }
-function textoDoImpedimento(o){ const i=impedimentoDe(o&&o.impedimento); return i?i.nome:''; }
+function textoDoImpedimento(o){ const i=impedimentoDe(o&&o.impedimento); if(!i) return ''; return (i.id==='outros' && o.impedimentoOutro)?'Outros: '+o.impedimentoOutro:i.nome; }
+// "Outros" pede o texto (pedido do Vitor, 17/12/2026): campo `impedimentoOutro`,
+// ate 120 caracteres, vazio quando o impedimento nao e Outros.
+function impedimentoOutroValido(id, texto){ return id==='outros'?String(texto||'').trim().slice(0,120):''; }
+// Nas janelas: poe o campo "Qual?" embaixo do select e mostra so em Outros.
+function ligarImpedimentoOutro(imp, valor, estilo){
+  if(!imp) return null;
+  const outro=document.createElement('input');
+  outro.maxLength=120; outro.placeholder='Qual? Escreva o que está segurando o negócio';
+  outro.style.cssText=estilo||''; outro.value=valor||'';
+  (imp.closest('label')||imp).insertAdjacentElement('afterend', outro);
+  const ver=function(){ outro.style.display=imp.value==='outros'?'':'none'; };
+  imp.addEventListener('change', function(){ ver(); if(imp.value==='outros') outro.focus(); });
+  ver();
+  return outro;
+}
 const ORIGENS_PADRAO=['Indicação','Instagram','WhatsApp','Site','Loja / showroom',
   'Construtora / arquiteto','Cliente antigo','Outro'];
 const MOTIVOS_PADRAO=['Preço','Prazo de entrega','Fechou com concorrente','Desistiu da obra',
@@ -1678,7 +1788,7 @@ async function perguntarContatoWhats(){
   let r=null;
   try{
     const o=ativos().find(function(x){ return x.id===p.id; })||{};
-    r=await janelaContatoWhats(p.cliente, {comResposta:true, impedimento:o.impedimento||''});
+    r=await janelaContatoWhats(p.cliente, {comResposta:true, impedimento:o.impedimento||'', impedimentoOutro:o.impedimentoOutro||''});
   }
   finally { _perguntandoContatoWhats=false; _contatoWhatsPendente=null; }
   if(r) registrarResultadoWhats(p.id, r.resposta, r.obs, r.proximo);
@@ -1757,6 +1867,7 @@ function janelaContatoWhats(cliente, opcoes){
       const op=document.createElement('option'); op.value=x.id; op.textContent=x.nome; imp.appendChild(op);
     });
     imp.value=impedimentoDe(opcoes.impedimento)?opcoes.impedimento:'';
+    const impOutro=ligarImpedimentoOutro(imp, opcoes.impedimentoOutro, campo);
     dt.min=hojeISO();
     // Etapa: as do funil do negocio (como na ficha). "Falta informacao" fica de
     // fora (tem caminho proprio). Quem nao pode mover o cartao ve so a atual.
@@ -1838,7 +1949,9 @@ function janelaContatoWhats(cliente, opcoes){
         const d=String(dt.value||'');
         if(d && d<hojeISO()){ mostrar('A data do próximo contato não pode ser antes de hoje.', dt); return; }
         if(!impedimentoDe(imp.value)){ mostrar('Escolha o impedimento (se nada segura o negócio, escolha "Nenhum").', imp); return; }
-        proximo={data:d, oque:String(oq.value||'').trim().slice(0,140), impedimento:imp.value};
+        const outroTxt=impedimentoOutroValido(imp.value, impOutro.value);
+        if(imp.value==='outros' && !outroTxt){ mostrar('Escreva qual é o impedimento.', impOutro); return; }
+        proximo={data:d, oque:String(oq.value||'').trim().slice(0,140), impedimento:imp.value, impedimentoOutro:outroTxt};
       }
       escolha={resposta:resposta, obs:String(j.querySelector('[data-o]').value||'').trim().slice(0,300), proximo:proximo, mudanca:mudanca};
       j.close();
@@ -1859,6 +1972,7 @@ function darBaixaNoRetorno(alvo, proximo){
   alvo.retorno=proximo.data||'';
   alvo.retornoOQue=proximo.data?(proximo.oque||''):'';
   alvo.impedimento=proximo.impedimento||'';
+  alvo.impedimentoOutro=impedimentoOutroValido(proximo.impedimento, proximo.impedimentoOutro);
   alvo.contatoFeitoEm=agoraISO(); alvo.contatoFeitoPor=usuario;
   alvo.atualizadoEm=agoraISO(); alvo.atualizadoPor=usuario;
 }
@@ -2011,7 +2125,7 @@ function filtrados(){
   const etapa=(view==='lista')?((document.getElementById('f-etapa')||{}).value||''):'__todas';
   // Quadro e Lista mostram um funil por vez; Retornos e Lixeira, os dois.
   const soDoFunil=(view==='funil'||view==='lista');
-  const per=periodoDaTela();
+  const per=(view==='parados')?null:periodoDaTela();   // Parados e a foto de agora
   return ativos().filter(function(o){
     if(soDoFunil && funilDoNegocio(o)!==funilAtual) return false;
     if(vend && o.vendedor!==vend) return false;
@@ -2044,11 +2158,11 @@ function setFunil(f){
   render();
 }
 function setView(v){
-  if(v==='lixeira' && !podeGerenciar()) v='funil';
+  if((v==='lixeira'||v==='parados') && !podeGerenciar()) v='funil';
   if(v==='solicitacoes' && String(papel||'').toLowerCase()!=='admin') v='funil';
   view=v;
   try{ localStorage.setItem('dalum-crm-view',v); }catch(e){}
-  ['funil','lista','retornos','relatorio','lixeira','solicitacoes'].forEach(function(x){
+  ['funil','lista','retornos','parados','relatorio','lixeira','solicitacoes'].forEach(function(x){
     const b=document.getElementById('vb-'+x); if(b) b.classList.toggle('active',x===v);
   });
   document.getElementById('cx-etapa').style.display=(v==='lista')?'':'none';
@@ -2352,6 +2466,7 @@ function render(){
   if(!el) return;
   if(view==='lista') el.innerHTML=htmlLista();
   else if(view==='retornos') el.innerHTML=htmlRetornos();
+  else if(view==='parados') el.innerHTML=htmlParados();
   else if(view==='lixeira') el.innerHTML=htmlLixeira();
   else if(view==='relatorio') el.innerHTML=htmlRelatorio();
   else if(view==='solicitacoes') el.innerHTML=htmlSolicitacoes();
@@ -2416,6 +2531,9 @@ function renderNumeros(){
     cardDaMeta(vend);
   const c=document.getElementById('conta-retornos');
   if(c) c.innerHTML=venc.length?'<span class="conta">'+venc.length+'</span>':'';
+  const cp=document.getElementById('conta-parados');
+  if(cp){ const np=podeGerenciar()?ativos().filter(function(o){ return estaParado(o, hoje); }).length:0;
+    cp.innerHTML=np?'<span class="conta">'+np+'</span>':''; }
 }
 // Meta do mes: o vendedor ve a dele; o gerente ve a da equipe (ou a do
 // vendedor escolhido no filtro). Sem meta cadastrada, o cartao nao aparece.
@@ -2610,7 +2728,7 @@ function faltaNaEtapaNova(o, etapaId){
   return {impedimento:e.tipo==='aberta', valor:funilDe(etapaId)==='vendas' && !(Number(o.valor)>0)};
 }
 function gravarDadosDaEtapaNova(alvo, pedido){
-  if(pedido.impedimento) alvo.impedimento=pedido.impedimento;
+  if(pedido.impedimento){ alvo.impedimento=pedido.impedimento; alvo.impedimentoOutro=impedimentoOutroValido(pedido.impedimento, pedido.impedimentoOutro); }
   if(pedido.valor) alvo.valor=pedido.valor;
 }
 // A janela. Devolve {impedimento?, valor?} ({} se nao falta nada) ou null
@@ -2648,6 +2766,7 @@ function janelaEtapaNova(o, etapaId){
     if(imp) IMPEDIMENTOS.forEach(function(x){
       const op=document.createElement('option'); op.value=x.id; op.textContent=x.nome; imp.appendChild(op);
     });
+    const impOutro=ligarImpedimentoOutro(imp, '', campo);
     let escolha=null;
     j.querySelector('[data-s]').onclick=function(){
       const mostrar=function(t,foco){ erro.textContent=t; erro.style.display=''; foco.focus(); };
@@ -2660,6 +2779,8 @@ function janelaEtapaNova(o, etapaId){
       if(imp){
         if(!impedimentoDe(imp.value)){ mostrar('Escolha o impedimento (se nada segura o negócio, escolha "Nenhum").', imp); return; }
         r.impedimento=imp.value;
+        r.impedimentoOutro=impedimentoOutroValido(imp.value, impOutro.value);
+        if(imp.value==='outros' && !r.impedimentoOutro){ mostrar('Escreva qual é o impedimento.', impOutro); return; }
       }
       escolha=r;
       j.close();
@@ -2784,6 +2905,7 @@ function aplicarEtapa(alvo, etapaId){
   if(etapaAntes!==etapaId){
     alvo.etapaDesde=agoraISO();
     alvo.impedimento='';   // o impedimento era da etapa anterior (11/12/2026)
+    alvo.impedimentoOutro='';
     if(etapaAntes){
       const a=etapaDe(etapaAntes);
       const fa=funilDe(etapaAntes), fb=funilDe(etapaId);
@@ -2881,7 +3003,7 @@ async function retornoFeito(id){
   if(!o) return;
   // Mesma janela do WhatsApp (11/12/2026): baixa o retorno e pede o proximo.
   // Desde 17/12/2026 a janela tambem muda a etapa (pedido do Vitor).
-  const r=await janelaContatoWhats(o.cliente, {comResposta:false, impedimento:o.impedimento||'', negocio:o});
+  const r=await janelaContatoWhats(o.cliente, {comResposta:false, impedimento:o.impedimento||'', impedimentoOutro:o.impedimentoOutro||'', negocio:o});
   if(!r || !r.proximo) return;
   const etapaNova=r.mudanca?etapaDe(r.mudanca.etapa):null;
   await alterar(function(base){
@@ -2901,6 +3023,99 @@ async function retornoFeito(id){
     darBaixaNoRetorno(alvo, r.proximo);
   },{acao:'fez o retorno', alvo:alvoDoNegocio(o),
      detalhe:[etapaNova?'etapa: '+etapaNova.nome:'', r.proximo.data?'próximo: '+fmtData(r.proximo.data):''].filter(Boolean).join(' · ')});
+}
+
+// ---- PARADOS (pedido do Vitor, 17/12/2026) ----
+// Negocio em aberto que esta na mesma etapa ha DIAS_PARADO dias ou mais. As
+// vendedoras atualizam a ficha (etapa e contextualizacao), entao quem ve esta
+// tela (gerente e admin) sabe onde parou. Sai daqui sozinho ao mudar de etapa.
+const DIAS_PARADO=15;
+// Desde quando esta na etapa atual: `etapaDesde` (gravado ao mudar) ou, em
+// negocio antigo, a ultima anotacao de mudanca de etapa, ou a entrada no CRM.
+function entradaNaEtapa(o){
+  if(o.etapaDesde) return o.etapaDesde;
+  const mud=(o.notas||[]).filter(function(n){ return n && n.tipo==='etapa' && n.ts; })
+    .map(function(n){ return String(n.ts); }).sort();
+  return mud.length?mud[mud.length-1]:o.criadoEm;
+}
+function diasParado(o, hoje){
+  if(tipoDe(o)!=='aberta') return null;
+  const n=diasDesdeData(entradaNaEtapa(o), hoje);
+  return n===null?null:Math.max(0,n);
+}
+function estaParado(o, hoje){ const n=diasParado(o, hoje); return n!==null && n>=DIAS_PARADO; }
+function htmlParados(){
+  const hoje=hojeISO();
+  const lista=filtrados().filter(function(o){ return estaParado(o, hoje); })
+    .sort(function(a,b){ return diasParado(b,hoje)-diasParado(a,hoje); });
+  if(!lista.length) return vazio('Nenhum negócio parado','Nenhum negócio em aberto está na mesma etapa há '+DIAS_PARADO+' dias ou mais.');
+  return '<div style="display:flex;align-items:flex-start;gap:10px;margin:0 0 10px">'+
+      '<div class="dica" style="flex:1;font-size:12.5px;color:var(--gray-5)">Negócios em aberto que estão na mesma etapa há <b>'+DIAS_PARADO+' dias ou mais</b>, '+
+      'do mais parado para o menos. Saem daqui quando mudam de etapa. Clique para abrir a ficha.</div>'+
+      '<button class="btn" type="button" onclick="imprimirParados()" title="Folha A4 só com esta tabela">🖨 Imprimir</button></div>'+
+    '<div class="tabela-cx"><table class="tab"><thead><tr><th>Cliente</th><th>Etapa</th><th>Parado há</th><th>Contextualização</th><th>Impedimento</th><th>Valor</th><th>Vendedor</th></tr></thead><tbody>'+
+    lista.map(function(o){
+      const d=diasParado(o,hoje);
+      return '<tr onclick="abrirFicha(\''+esc(o.id)+'\')" style="cursor:pointer"><td><b>'+esc(o.cliente||'—')+'</b></td>'+
+        '<td>'+pillDe(o.etapa)+'</td>'+
+        '<td style="white-space:nowrap;font-weight:700;color:'+(d>=2*DIAS_PARADO?'var(--red)':'var(--amber)')+'">'+d+' dias</td>'+
+        '<td style="min-width:220px;font-size:12.5px">'+(o.contexto?esc(o.contexto):'<span style="color:var(--gray-4)">sem contextualização</span>')+'</td>'+
+        '<td>'+(textoDoImpedimento(o)?esc(textoDoImpedimento(o)):'—')+'</td>'+
+        '<td style="white-space:nowrap">'+(fmtMoeda(o.valor)||'—')+'</td>'+
+        '<td>'+esc(o.vendedorNome||o.vendedor||'')+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+
+// Impressao dos Parados (pedido do Vitor, 17/12/2026: ele imprime e entrega).
+// Monta a folha a partir dos dados, nao da tela: so a tabela, sem telefone.
+function imprimirParados(){
+  if(!podeGerenciar()) return;
+  const hoje=hojeISO();
+  const lista=filtrados().filter(function(o){ return estaParado(o, hoje); })
+    .sort(function(a,b){ return diasParado(b,hoje)-diasParado(a,hoje); });
+  if(!lista.length){ aviso('Nada para imprimir','Nenhum negócio parado com os filtros da tela.'); return; }
+  const w=window.open('','_blank');
+  if(!w){ aviso('Janela bloqueada','O navegador bloqueou a janela de impressão. Libere janelas para este site e tente de novo.'); return; }
+  const filtros=[];
+  const fn=(FUNIS.find(function(f){ return f.id===funilAtual; })||{}).nome;
+  if(fn) filtros.push('funil: '+fn);
+  const busca=((document.getElementById('busca')||{}).value||'').trim();
+  if(busca) filtros.push('busca: "'+busca+'"');
+  const sv=document.getElementById('f-vendedor');
+  if(sv && sv.value && sv.selectedIndex>=0) filtros.push('vendedor: '+sv.options[sv.selectedIndex].text);
+  const COBRE='#B75B1C';
+  const css='@page{size:A4 landscape;margin:10mm 11mm}*{box-sizing:border-box;margin:0;padding:0}'+
+    'body{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:9.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.topo{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1.5px solid '+COBRE+';margin-bottom:10px}'+
+    '.topo img{width:26px;height:26px}.topo .marca{font-size:15px;font-weight:700;letter-spacing:.04em}'+
+    '.topo .tit{font-size:10px;color:#555}.topo .dir{margin-left:auto;text-align:right;font-size:9.5px;color:#555;line-height:1.45}'+
+    '.sub{font-size:9.5px;margin-bottom:8px}'+
+    'table{border-collapse:collapse;width:100%;font-size:9.5px}'+
+    'th{text-align:left;padding:5px 6px;font-size:7.5px;text-transform:uppercase;letter-spacing:.03em;font-weight:700;border-top:1.5px solid #000;border-bottom:1.5px solid #000}'+
+    'td{padding:5px 6px;border-bottom:1px solid #999;vertical-align:top;overflow-wrap:break-word}'+
+    'tr{page-break-inside:avoid}thead{display:table-header-group}'+
+    '.n{white-space:nowrap}.forte{font-weight:700}.vazio{font-style:italic;color:#444}';
+  const linhas=lista.map(function(o){
+    const imp=textoDoImpedimento(o);
+    return '<tr><td class="forte" style="width:17%">'+esc(o.cliente||'—')+'</td>'+
+      '<td style="width:11%">'+esc((etapaDe(o.etapa)||{}).nome||o.etapa||'')+'</td>'+
+      '<td class="n forte">'+diasParado(o,hoje)+' dias</td>'+
+      '<td style="width:34%">'+(o.contexto?esc(o.contexto):'<span class="vazio">sem contextualização</span>')+'</td>'+
+      '<td style="width:12%">'+(imp?esc(imp):'—')+'</td>'+
+      '<td class="n">'+esc(fmtMoeda(o.valor)||'—')+'</td>'+
+      '<td style="width:11%">'+esc(o.vendedorNome||o.vendedor||'')+'</td></tr>';
+  }).join('');
+  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">'+
+    '<title>Daluminium · Negócios parados</title><style>'+css+'</style></head><body>'+
+    '<div class="topo"><img src="'+LOGO_DALUMINIUM+'" alt=""><div><div class="marca">DALUMINIUM</div><div class="tit">Negócios parados</div></div>'+
+      '<div class="dir">impresso em '+esc(new Date().toLocaleDateString('pt-BR'))+(filtros.length?'<br>'+esc(filtros.join(' · ')):'')+'</div></div>'+
+    '<div class="sub">'+lista.length+(lista.length===1?' negócio em aberto':' negócios em aberto')+' na mesma etapa há '+DIAS_PARADO+' dias ou mais, do mais parado para o menos.</div>'+
+    '<table><thead><tr><th>Cliente</th><th>Etapa</th><th>Parado há</th><th>Contextualização</th><th>Impedimento</th><th>Valor</th><th>Vendedor</th></tr></thead><tbody>'+
+    linhas+'</tbody></table></body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(function(){ w.print(); },500);
+  anotarAcesso('imprimiu os negócios parados', 'CRM · '+lista.length+' negócios');
 }
 
 function htmlLixeira(){
@@ -2957,7 +3172,7 @@ function mudarPeriodoTela(campo, valor){
 function mostrarFiltroPeriodo(){
   const sel=document.getElementById('f-periodo'), box=document.getElementById('f-periodo-datas');
   if(!sel||!box) return;
-  const vale=(view!=='relatorio' && view!=='lixeira' && view!=='solicitacoes');
+  const vale=(view!=='relatorio' && view!=='lixeira' && view!=='solicitacoes' && view!=='parados');
   document.getElementById('cx-periodo').style.display=vale?'':'none';
   box.style.display=(vale && _tela.periodo==='pers')?'inline-flex':'none';
   document.getElementById('f-periodo-de').value=_tela.de||'';
@@ -3494,6 +3709,10 @@ function preencherImpedimentoDaFicha(atual){
   sel.innerHTML='<option value="">Escolha opção</option>'+IMPEDIMENTOS.map(function(x){ return '<option value="'+esc(x.id)+'">'+esc(x.nome)+'</option>'; }).join('');
   sel.value=impedimentoDe(atual)?atual:'';
 }
+function mostrarImpedimentoOutro(){
+  const campo=document.getElementById('o-impedimento-outro');
+  if(campo) campo.style.display=document.getElementById('o-impedimento').value==='outros'?'':'none';
+}
 function mostrarOrigemOutro(){
   const campo=document.getElementById('o-origem-outro');
   if(campo) campo.style.display=ehOrigemOutro(document.getElementById('o-origem').value)?'':'none';
@@ -3543,6 +3762,7 @@ function ajustarFichaAoFunil(o){
   av.style.background='';
 }
 function renderNotas(o){
+  Promise.resolve().then(contarAbasFicha);   // numero da aba Contatos (17/12/2026)
   const todas=((o&&o.notas)||[]).concat(_notasNovas).slice().sort(function(a,b){ return String(b.ts).localeCompare(String(a.ts)); });
   const el=document.getElementById('o-notas');
   if(!todas.length){ el.innerHTML='<div class="dica" style="font-size:12px;color:var(--gray-4)">Nenhum contato anotado ainda.</div>'; return; }
@@ -3878,6 +4098,7 @@ async function enviarArquivoEmPedacos(arq,aoAvancar){
 }
 function negocioDaFicha(){ return (dados.oportunidades||[]).find(function(x){ return x.id===fichaId; })||null; }
 function renderDocsCrm(o){
+  Promise.resolve().then(contarAbasFicha);   // numero da aba Anexos (17/12/2026)
   const el=document.getElementById('o-docs');
   if(!o){
     // Negocio novo: a lista de espera, que sobe ao salvar.
@@ -4055,8 +4276,88 @@ function mostrarTemperaturaAutomatica(o){
   const t=temperaturaDe(o ? temperaturaAutomatica(o, hojeISO()) : 'quente');
   sel.options[0].textContent='⚙️ Automática'+(t?' ('+t.icone+' '+t.nome+')':'');
 }
+// ---- FICHA DO NEGOCIO JA CADASTRADO (modelo do Vitor, 17/12/2026) ----
+// So muda o layout: os campos sao os mesmos, com os mesmos IDs, entao ler,
+// salvar, historico, Solutio e LGPD nao mudam. O negocio novo nao usa nada disto.
+function modoDaFicha(existente){
+  const ov=document.getElementById('ficha-ov');
+  ov.classList.toggle('ficha-existente', !!existente);
+  ov.classList.remove('editando-cadastro');
+  // O Impedimento fica logo abaixo da Contextualizacao na ficha nova; no
+  // negocio novo volta para o lugar de antes, em Proximo retorno.
+  const imp=document.getElementById('fg-impedimento');
+  if(existente) document.getElementById('o-negocio-grid').appendChild(imp);
+  else document.getElementById('o-retorno-grid').insertBefore(imp, document.getElementById('fg-retorno-dica'));
+  mostrarAbaFicha('comercial');
+}
+function mostrarAbaFicha(aba){
+  const ov=document.getElementById('ficha-ov');
+  ov.setAttribute('data-aba-ativa', aba);
+  ov.querySelectorAll('[data-aba-btn]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-aba-btn')===aba); });
+}
+function contarAbasFicha(){
+  document.getElementById('f-n-contatos').textContent=document.querySelectorAll('#o-notas .nota').length||'';
+  document.getElementById('f-n-anexos').textContent=document.querySelectorAll('#o-docs .nota').length||'';
+}
+function contarObsFicha(){
+  const el=document.getElementById('o-obs-conta');
+  if(el) el.textContent=document.getElementById('o-obs').value.length+' / 2000';
+}
+// O cartao le os CAMPOS (e nao o gravado): assim o "Concluir edicao" mostra o
+// que acabou de ser digitado. Campo vazio nao aparece.
+function desenharCartaoFicha(){
+  const v=function(id){ return String(document.getElementById(id).value||'').trim(); };
+  const o=negocioDaFicha();
+  const apagado=!!(o && o.anonimizadoEm);
+  const nome=apagado?'Dados pessoais apagados':(v('o-cliente')||'Sem nome');
+  const iniciais=apagado?'—':nome.split(/\s+/).filter(function(p){ return /[A-Za-zÀ-ú0-9]/.test(p); })
+    .slice(0,2).map(function(p){ return p.charAt(0).toUpperCase(); }).join('');
+  document.getElementById('f-avatar').textContent=iniciais||'?';
+  document.getElementById('f-cartao-nome').textContent=nome;
+  const partes=[];
+  if(!apagado && v('o-telefone')) partes.push('📱 <b>'+esc(telefoneParaTela(v('o-telefone')))+'</b>');
+  const lugar=apagado?'':[v('o-cidade'),v('o-bairro')].filter(Boolean).join(', ');
+  if(lugar) partes.push(esc(lugar));
+  const origem=textoDaOrigem({origem:v('o-origem'), origemOutro:v('o-origem-outro')});
+  if(origem) partes.push('Origem: <b>'+esc(origem)+'</b>');
+  if(v('o-vendedor')) partes.push('Vendedor: <b>'+esc(nomeDoVendedor(v('o-vendedor')))+'</b>');
+  document.getElementById('f-cartao-linha').innerHTML=partes.join(' · ');
+  document.getElementById('f-cartao-whats').style.display=(!apagado && numeroWhats(v('o-telefone')))?'':'none';
+  const lapis=document.getElementById('f-cartao-lapis');
+  lapis.disabled=apagado;
+  lapis.title=apagado?'Os dados pessoais deste cliente foram apagados (LGPD)':'Editar as informações cadastrais';
+}
+function abrirCadastroFicha(){
+  const o=negocioDaFicha();
+  if(o && o.anonimizadoEm) return;
+  document.getElementById('ficha-ov').classList.add('editando-cadastro');
+  setTimeout(function(){ const c=document.getElementById('o-cliente'); if(!c.disabled) c.focus(); },50);
+}
+// "Concluir edicao" so fecha o bloco e atualiza o cartao. Quem grava e o Salvar.
+function concluirCadastroFicha(){
+  document.getElementById('ficha-ov').classList.remove('editando-cadastro');
+  desenharCartaoFicha();
+}
+// Campo que falta no Salvar: abre o cadastro ou a aba onde ele esta, destaca e
+// poe o cursor nele. A mensagem de aviso continua a mesma de antes.
+function focarNaFicha(id){
+  const el=document.getElementById(id); if(!el) return;
+  const ov=document.getElementById('ficha-ov');
+  if(ov.classList.contains('ficha-existente')){
+    if(el.closest('#b-cliente')) ov.classList.add('editando-cadastro');
+    const bloco=el.closest('[data-aba]');
+    if(bloco) mostrarAbaFicha(bloco.getAttribute('data-aba'));
+  }
+  el.classList.add('campo-falta');
+  const tirar=function(){ el.classList.remove('campo-falta'); };
+  el.addEventListener('input', tirar, {once:true});
+  el.addEventListener('change', tirar, {once:true});
+  setTimeout(function(){ try{ el.scrollIntoView({block:'center'}); }catch(e){} el.focus(); },30);
+}
+
 function novoNegocio(){
   fichaId=null; _notasNovas=[]; _anexosPendentes=[];
+  modoDaFicha(false);
   preencherSelectsFicha(null);
   const p=function(id,v){ document.getElementById(id).value=v; };
   ['o-cliente','o-telefone','o-email','o-cidade','o-bairro','o-interesse','o-valor','o-retorno','o-retorno-oque','o-obs','o-nota',
@@ -4070,11 +4371,10 @@ function novoNegocio(){
   // O negocio novo comeca no funil de Orcamentos (a demanda que o vendedor
   // cadastra). Quem esta olhando o funil de Vendas comeca la.
   p('o-etapa',etapaInicialDoFunil(funisQueVejo().indexOf(funilAtual)>=0?funilAtual:'orcamentos'));
-  // Negocio novo ja nasce com retorno para daqui a 2 dias: e o habito que o
-  // CRM quer criar. Quem nao quiser apaga.
-  p('o-retorno',somaDias(hojeISO(),2));
-  p('o-retorno-oque','Primeiro retorno ao cliente');
-  preencherImpedimentoDaFicha('');
+  // O retorno automatico de 2 dias ("Primeiro retorno ao cliente") saiu a
+  // pedido do Vitor (17/12/2026): quem nao usa a aba Retornos acumulava
+  // retornos que nunca eram baixados. Quem quiser, marca na ficha.
+  preencherImpedimentoDaFicha(''); p('o-impedimento-outro',''); mostrarImpedimentoOutro();
   document.getElementById('o-vendedor').value=usuarioLogin;
   if(!document.getElementById('o-vendedor').value && document.getElementById('o-vendedor').options.length)
     document.getElementById('o-vendedor').selectedIndex=0;
@@ -4107,7 +4407,7 @@ function abrirFicha(id){
   p('o-cidade',o.cidade); p('o-bairro',o.bairro); p('o-origem',o.origem||''); p('o-origem-outro',o.origemOutro||''); mostrarOrigemOutro();
   p('o-interesse',o.interesse); p('o-valor',fmtValorCampo(o.valor));
   p('o-etapa',etapaDe(o.etapa)?o.etapa:etapaInicialDoFunil(funilDoNegocio(o))); p('o-motivo',o.motivoPerda||'');
-  p('o-retorno',o.retorno); p('o-retorno-oque',o.retornoOQue); preencherImpedimentoDaFicha(o.impedimento); p('o-obs',o.obs); p('o-nota','');
+  p('o-retorno',o.retorno); p('o-retorno-oque',o.retornoOQue); preencherImpedimentoDaFicha(o.impedimento); p('o-impedimento-outro',o.impedimentoOutro||''); mostrarImpedimentoOutro(); p('o-obs',o.obs); p('o-nota','');
   mostrarContatoWhatsNaFicha(o);
   document.getElementById("o-contexto").value=o.contexto||"";
   mostrarTemperaturaAutomatica(o);
@@ -4147,13 +4447,23 @@ function abrirFicha(id){
   renderDocsCrm(o);
   mostrarMotivo();
   mostrarPrazoNaFicha();
+  modoDaFicha(true);
+  desenharCartaoFicha();
+  contarObsFicha();
   document.getElementById('ficha-ov').classList.add('open');
+  const corpo=document.querySelector('#ficha-ov .modal-body'); if(corpo) corpo.scrollTop=0;
 }
 // Mostra ao lado da data em que prazo o negocio cai, enquanto a pessoa digita.
 function mostrarPrazoNaFicha(){
   const dica=document.getElementById('o-previsao-dica');
   if(!dica) return;
   dica.textContent='';   // a classificacao curto/medio/longo saiu (10/12/2026)
+  // "Faltam N dias" embaixo da data (modelo do Vitor, 17/12/2026).
+  const prev=document.getElementById('o-previsao').value;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(prev)){
+    const dias=Math.round((new Date(prev+'T12:00:00')-new Date(hojeISO()+'T12:00:00'))/864e5);
+    dica.textContent=dias>1?'Faltam '+dias+' dias':dias===1?'Falta 1 dia':dias===0?'É hoje':'Passou há '+(-dias)+' dia'+(dias===-1?'':'s');
+  }
   mostrarRecebimentoNaFicha();
 }
 // Mostra quando o dinheiro termina de entrar, enquanto a pessoa preenche.
@@ -4202,7 +4512,7 @@ function lerFicha(){
     cidade:v('o-cidade'), bairro:v('o-bairro'), origem:v('o-origem'), origemOutro:ehOrigemOutro(v('o-origem'))?v('o-origem-outro').slice(0,80):'',
     interesse:document.getElementById('o-interesse').value.trim(),
     valor:lerValor(v('o-valor')), etapa:v('o-etapa'), motivoPerda:v('o-motivo'),
-    retorno:v('o-retorno'), retornoOQue:v('o-retorno-oque'), impedimento:(impedimentoDe(v('o-impedimento'))?v('o-impedimento'):''),
+    retorno:v('o-retorno'), retornoOQue:v('o-retorno-oque'), impedimento:(impedimentoDe(v('o-impedimento'))?v('o-impedimento'):''), impedimentoOutro:impedimentoOutroValido(v('o-impedimento'), v('o-impedimento-outro')),
     obs:document.getElementById('o-obs').value.trim(),
     contexto:document.getElementById('o-contexto').value.trim().slice(0,300),
     vendedor:(podeGerenciar()||ehOrcamentista())?v('o-vendedor'):usuarioLogin,
@@ -4223,36 +4533,37 @@ async function salvarFicha(){
   const f=lerFicha();
   // A nota digitada e nao "anotada" ainda vai junto: era o que a pessoa queria.
   if(document.getElementById('o-nota').value.trim()) anotar();
-  if(!f.cliente){ aviso('Falta o cliente','Preencha o nome do cliente ou da obra.'); document.getElementById('o-cliente').focus(); return; }
-  if(!f.vendedor){ aviso('Falta o vendedor','Escolha de quem é este negócio.'); return; }
+  if(!f.cliente){ aviso('Falta o cliente','Preencha o nome do cliente ou da obra.'); focarNaFicha('o-cliente'); return; }
+  if(!f.vendedor){ aviso('Falta o vendedor','Escolha de quem é este negócio.'); focarNaFicha('o-vendedor'); return; }
   // WhatsApp obrigatorio (pedido do Ander, 10/12/2026). Negocio com dados
   // pessoais apagados (LGPD) nao tem telefone e continua podendo ser salvo.
   const jaAnonimizado=!!(fichaId && (dados.oportunidades||[]).some(function(o){ return o.id===fichaId && o.anonimizadoEm; }));
-  if(!jaAnonimizado && !numeroWhats(f.telefone)){ aviso('Falta o WhatsApp','Preencha o número de WhatsApp do cliente com DDD (ex.: 69 99999-9999).'); document.getElementById('o-telefone').focus(); return; }
+  if(!jaAnonimizado && !numeroWhats(f.telefone)){ aviso('Falta o WhatsApp','Preencha o número de WhatsApp do cliente com DDD (ex.: 69 99999-9999).'); focarNaFicha('o-telefone'); return; }
   if(f.telefone && !numeroWhats(f.telefone)){
     if(!await confirmarSistema('O telefone "'+f.telefone+'" parece incompleto (falta o DDD?).\n\nSalvar assim mesmo?')) return;
   }
   if(f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)){
-    aviso('E-mail inválido','Confira o e-mail digitado, ou deixe em branco.'); return;
+    aviso('E-mail inválido','Confira o e-mail digitado, ou deixe em branco.'); focarNaFicha('o-email'); return;
   }
   if(f.indicacao && (f.indicacao.comissao<0 || f.indicacao.comissao>100)){
-    aviso('Comissão inválida','A comissão é uma porcentagem entre 0 e 100.'); document.getElementById('o-ind-comissao').focus(); return;
+    aviso('Comissão inválida','A comissão é uma porcentagem entre 0 e 100.'); focarNaFicha('o-ind-comissao'); return;
   }
-  if(f.indicacao && !f.indicacao.nome){ aviso('Falta quem indicou','Preencha o nome de quem indicou, ou apague o contato.'); document.getElementById('o-ind-nome').focus(); return; }
+  if(f.indicacao && !f.indicacao.nome){ aviso('Falta quem indicou','Preencha o nome de quem indicou, ou apague o contato.'); focarNaFicha('o-ind-nome'); return; }
   const e=etapaDe(f.etapa);
-  if(e && e.tipo==='perdido' && !f.motivoPerda){ aviso('Falta o motivo','Escolha por que o negócio foi perdido — é isso que mostra onde melhorar.'); document.getElementById('o-motivo').focus(); return; }
+  if(e && e.tipo==='perdido' && !f.motivoPerda){ aviso('Falta o motivo','Escolha por que o negócio foi perdido — é isso que mostra onde melhorar.'); focarNaFicha('o-motivo'); return; }
   // Valor obrigatorio no funil de Vendas (pedido do Ander, 10/12/2026). No de
   // Orcamentos o valor ainda nao existe: e o orcamentista que vai calcular.
-  if(!jaAnonimizado && funilDe(f.etapa)==='vendas' && !(Number(f.valor)>0)){ aviso('Falta o valor','Preencha o valor do negócio (o valor do orçamento).'); document.getElementById('o-valor').focus(); return; }
+  if(!jaAnonimizado && funilDe(f.etapa)==='vendas' && !(Number(f.valor)>0)){ aviso('Falta o valor','Preencha o valor do negócio (o valor do orçamento).'); focarNaFicha('o-valor'); return; }
   // Origem obrigatoria; "Outro" pede o texto (11/12/2026).
-  if(!f.origem){ aviso('Falta a origem','Escolha como o cliente chegou até nós.'); document.getElementById('o-origem').focus(); return; }
-  if(ehOrigemOutro(f.origem) && !f.origemOutro){ aviso('Falta a origem','Você escolheu “Outro”: escreva qual foi a origem.'); document.getElementById('o-origem-outro').focus(); return; }
+  if(!f.origem){ aviso('Falta a origem','Escolha como o cliente chegou até nós.'); focarNaFicha('o-origem'); return; }
+  if(ehOrigemOutro(f.origem) && !f.origemOutro){ aviso('Falta a origem','Você escolheu “Outro”: escreva qual foi a origem.'); focarNaFicha('o-origem-outro'); return; }
   // Etapa e contextualizacao sao obrigatorias (pedido do Ander, 10/12/2026).
-  if(!etapaDe(f.etapa)){ aviso('Falta a etapa','Escolha a etapa do negócio.'); document.getElementById('o-etapa').focus(); return; }
-  if(!f.contexto){ aviso('Falta a contextualização','Escreva em uma ou duas frases: o que o cliente quer, o que já foi feito e o que está pendente (e com quem).'); document.getElementById('o-contexto').focus(); return; }
+  if(!etapaDe(f.etapa)){ aviso('Falta a etapa','Escolha a etapa do negócio.'); focarNaFicha('o-etapa'); return; }
+  if(!f.contexto){ aviso('Falta a contextualização','Escreva em uma ou duas frases: o que o cliente quer, o que já foi feito e o que está pendente (e com quem).'); focarNaFicha('o-contexto'); return; }
   // Impedimento obrigatorio em negocio em aberto (pedido do Vitor, 11/12/2026).
   // Sem impedimento, escolhe "Nenhum". Fechado ou perdido nao pede.
-  if(!jaAnonimizado && etapaDe(f.etapa).tipo==='aberta' && !f.impedimento){ aviso('Falta o impedimento','Escolha o que está impedindo o negócio de avançar. Se não há nada, escolha “Nenhum”.'); document.getElementById('o-impedimento').focus(); return; }
+  if(!jaAnonimizado && etapaDe(f.etapa).tipo==='aberta' && !f.impedimento){ aviso('Falta o impedimento','Escolha o que está impedindo o negócio de avançar. Se não há nada, escolha “Nenhum”.'); focarNaFicha('o-impedimento'); return; }
+  if(f.impedimento==='outros' && !f.impedimentoOutro){ aviso('Falta o impedimento','Você escolheu “Outros”: escreva qual é o impedimento.'); focarNaFicha('o-impedimento-outro'); return; }
   // Guarda contra CPF digitado por engano (LGPD: o CRM nao guarda documento).
   const juntos=[f.obs,f.interesse,f.cliente,f.contexto,f.origemOutro].concat(_notasNovas.map(function(n){ return n.texto; })).join(' ');
   if(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/.test(juntos)){
@@ -4321,6 +4632,7 @@ async function salvarFicha(){
     // conferencia acima ja exigiu. (Antes so voltava se fosse diferente do
     // antigo: mudar a etapa mantendo o mesmo impedimento gravava vazio.)
     alvo.impedimento=f.impedimento||'';
+    alvo.impedimentoOutro=f.impedimentoOutro||'';
     if(etapaDe(etapaNova) && etapaDe(etapaNova).tipo==='perdido') alvo.motivoPerda=motivo;
     // Notas por juncao: as do servidor + as novas desta tela, sem repetir.
     if(!Array.isArray(alvo.notas)) alvo.notas=[];
@@ -4448,7 +4760,7 @@ function anonimizar(alvo){
   alvo.cliente='(dados apagados a pedido)';
   alvo.telefone=''; alvo.email=''; alvo.bairro='';
   alvo.interesse=''; alvo.obs=''; alvo.retornoOQue=''; alvo.retorno='';
-  alvo.notas=[]; alvo.whatsObs=''; alvo.contexto=''; alvo.origemOutro=''; alvo.impedimento='';
+  alvo.notas=[]; alvo.whatsObs=''; alvo.contexto=''; alvo.origemOutro=''; alvo.impedimento=''; alvo.impedimentoOutro='';
   if(alvo.whatsResultado==='outros') alvo.whatsResultadoNome='Outros';
   alvo.autorizaContato=false; alvo.autorizaEm=''; alvo.autorizaPor='';
   alvo.anonimizadoEm=agoraISO(); alvo.anonimizadoPor=usuario;
