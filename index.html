@@ -97,6 +97,10 @@ table.tab tbody tr:hover{background:var(--teal-light)}
 .bloco-body{padding:6px 14px}
 .linha-ret{padding:9px 0;border-bottom:1px solid var(--gray-1);font-size:13px;line-height:1.45;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .linha-ret:last-child{border-bottom:none}
+.fu-conta{display:inline-flex;align-items:center;gap:4px}
+.fu-conta>b{min-width:38px;text-align:center;font-size:16px}
+.fu-conta>.btn{min-width:32px;justify-content:center;font-size:14px;font-weight:700}
+.fu-sub{font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--gray-5)}
 .linha-ret .quem{flex:1;min-width:200px;cursor:pointer}
 .linha-ret .quem:hover .neg-nome{color:var(--teal-dark);text-decoration:underline}
 
@@ -193,6 +197,8 @@ table.tab tbody tr:hover{background:var(--teal-light)}
 #ficha-ov.ficha-existente #f-abas{order:3}
 #ficha-ov.ficha-existente #b-negocio{order:4} #ficha-ov.ficha-existente #o-obs{min-height:110px}
 #ficha-ov.ficha-existente #b-retorno{order:5}
+/* Retornos desligados (22/12/2026): a classe vem de MOSTRAR_RETORNOS. */
+.sem-aba-retornos #vb-retornos,.sem-retornos #vb-retornos,.sem-retornos #b-retorno,.sem-retornos #fg-retorno{display:none !important}
 #ficha-ov.ficha-existente #b-contatos{order:6}
 #ficha-ov.ficha-existente #b-anexos{order:7}
 #ficha-ov.ficha-existente #b-indicacao{order:9}
@@ -526,6 +532,7 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
       <button class="aba-tela" id="vb-funil" onclick="setView('funil')"><i>📋</i><span><b>Quadro</b><small>Funil por etapa</small></span></button>
       <button class="aba-tela" id="vb-lista" onclick="setView('lista')"><i>📄</i><span><b>Lista</b><small>Todos os clientes em tabela</small></span></button>
       <button class="aba-tela" id="vb-retornos" onclick="setView('retornos')"><i>🔔</i><span><b>Retornos</b><small>Contatos para fazer hoje</small></span><span id="conta-retornos"></span></button>
+      <button class="aba-tela" id="vb-followup" onclick="setView('followup')"><i>🔁</i><span><b>Follow-up</b><small>Quantos já foram feitos</small></span></button>
       <button class="aba-tela" id="vb-relatorio" onclick="setView('relatorio')"><i>📊</i><span><b>Relatório</b><small>Resumo comercial</small></span></button>
       <button class="aba-tela" id="vb-lixeira" data-so-gestor onclick="setView('lixeira')"><i>🗑️</i><span><b>Lixeira</b><small>Negócios excluídos</small></span></button>
       <button class="aba-tela" id="vb-solicitacoes" style="display:none" onclick="setView('solicitacoes')"><i>💬</i><span><b>Solicitações</b><small>Feedback da equipe</small></span><span id="conta-solicitacoes"></span></button>
@@ -540,8 +547,12 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
         <select class="filtro" id="f-etapa" onchange="render()"></select></div>
       <div class="campo" id="cx-ordem" style="display:none"><label for="f-ordem">Ordenar</label>
         <select class="filtro" id="f-ordem" onchange="render()" title="Ordem da lista">
-        <option value="">Escolha opção</option><option value="contato">Próx. contato</option><option value="recentes">Mais recentes</option>
+        <option value="">Escolha opção</option><option value="contato">Retorno</option><option value="recentes">Mais recentes</option>
         <option value="valor">Maior valor</option><option value="dias">Mais dias no CRM</option><option value="cliente">Cliente (A–Z)</option>
+      </select></div>
+      <div class="campo" id="cx-followup" style="display:none"><label for="f-followup">Etapa</label>
+        <select class="filtro" id="f-followup" onchange="render()" title="Parados: frios, há muito tempo sem mudar de etapa">
+        <option value="">Todos</option><option value="aberto">Negócio em aberto</option><option value="parado">Negócio parado</option>
       </select></div>
       <div class="campo" id="cx-periodo"><label for="f-periodo">Período</label>
       <select class="filtro" id="f-periodo" onchange="mudarPeriodoTela('periodo',this.value)" title="Em aberto: pela data em que entrou. Fechado ou perdido: pela data em que fechou ou foi perdido.">
@@ -711,7 +722,7 @@ catch(e){ document.documentElement.classList.add('dentro-do-portal'); }
         <div class="fg" style="display:none"><label for="o-retorno-oque">O que fazer</label><input id="o-retorno-oque" maxlength="140" placeholder="Ex.: ligar para saber se aprovou o orçamento"></div>
         <div class="fg" id="fg-impedimento"><label for="o-impedimento">Impedimento<span id="o-impedimento-obrig"> *</span></label><select id="o-impedimento" onchange="mostrarImpedimentoOutro()"><option value="">—</option></select>
           <input id="o-impedimento-outro" maxlength="120" placeholder="Qual? Escreva o que está segurando o negócio" style="display:none;margin-top:6px"></div>
-        <div class="fg span2" id="fg-retorno-dica"><span class="dica">No dia marcado o negócio aparece em <b>Retornos</b> e o CRM avisa ao abrir.</span></div>
+        <div class="fg span2" id="fg-retorno-dica"><span class="dica">No dia marcado o CRM avisa ao abrir. A data também aparece na <b>Lista</b>, em Retorno.</span></div>
       </div>
 
       </div>
@@ -1047,7 +1058,7 @@ function sugerirContexto(o){
     const t=String(nota.texto).trim();
     partes.push('Última anotação ('+fmtData(diaLocalDe(nota.ts))+'): '+(t.length>140?t.slice(0,140)+'…':t)+(/[.!?…]$/.test(t)?'':'.'));
   }
-  if(o.retorno && tipoDe(o)==='aberta') partes.push('Pendente: retorno ao cliente em '+fmtData(o.retorno)+'.');
+  if(MOSTRAR_RETORNOS && o.retorno && tipoDe(o)==='aberta') partes.push('Pendente: retorno ao cliente em '+fmtData(o.retorno)+'.');
   return partes.length?partes.join(' '):'';
 }
 // ---- PROXIMO CONTATO, DIAS E RESUMO (pedido de 11/12/2026) ----
@@ -2126,7 +2137,7 @@ function janelaContatoWhats(cliente, opcoes){
     const rotulo='flex:1 1 220px;font-size:12px;color:#5A6370';
     const btn='padding:8px 16px;border-radius:8px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;border:1px solid ';
     j.innerHTML='<div style="padding:14px 18px;border-bottom:1px solid #EEF0F2;display:flex;justify-content:space-between;align-items:center;gap:10px">'+
-        '<strong style="font-size:15px">'+(comResposta?'Como foi o contato?':'Retorno feito')+'</strong>'+
+        '<strong style="font-size:15px">'+(comResposta?'Como foi o contato?':(MOSTRAR_RETORNOS?'Retorno feito':'Registrar contato'))+'</strong>'+
         '<button type="button" data-x aria-label="Fechar" style="border:1px solid #DEE1E5;background:#fff;border-radius:6px;width:28px;height:28px;cursor:pointer;color:#5A6370">✕</button></div>'+
       '<div style="padding:16px 18px">'+
         '<div data-m style="font-size:14px;line-height:1.5;margin-bottom:12px"></div>'+
@@ -2153,8 +2164,8 @@ function janelaContatoWhats(cliente, opcoes){
           '</div>'+
         '</div>':'')+
         '<div data-px style="margin-top:14px;padding-top:12px;border-top:1px solid #EEF0F2">'+
-          '<div style="font-size:13px;font-weight:600;margin-bottom:4px">Próximo contato</div>'+
-          '<div style="display:flex;gap:12px;flex-wrap:wrap">'+
+          (MOSTRAR_RETORNOS?'<div style="font-size:13px;font-weight:600;margin-bottom:4px">Retorno</div>':'')+
+          '<div style="display:'+(MOSTRAR_RETORNOS?'flex':'none')+';gap:12px;flex-wrap:wrap">'+
             '<label style="flex:0 1 170px;font-size:12px;color:#5A6370">Data *'+
               '<input data-d type="date" style="'+campo+'"></label>'+
             '<label style="flex:1 1 200px;align-self:flex-end;display:flex;align-items:center;gap:6px;font-size:12.5px;padding-bottom:8px;cursor:pointer" title="Para o cliente que ficou de procurar a empresa. Explique nas Observações.">'+
@@ -2162,7 +2173,7 @@ function janelaContatoWhats(cliente, opcoes){
           '</div>'+
           '<label style="display:block;margin-top:10px;font-size:12px;color:#5A6370">Impedimento: o que está segurando o negócio agora'+
             '<select data-i style="'+campo+'"><option value="">Escolha…</option></select></label>'+
-          '<div style="font-size:11.5px;color:#9AA1AB;margin-top:6px">O retorno marcado sai da lista e o novo entra na data escolhida.</div>'+
+          (MOSTRAR_RETORNOS?'<div style="font-size:11.5px;color:#9AA1AB;margin-top:6px">O retorno marcado sai da lista e o novo entra na data escolhida.</div>':'')+
         '</div>'+
         '<div data-erro style="display:none;color:#C0392B;font-size:12.5px;margin-top:8px"></div>'+
       '</div>'+
@@ -2171,7 +2182,7 @@ function janelaContatoWhats(cliente, opcoes){
         '<button type="button" data-s style="'+btn+'#994B22;background:#B0633A;color:#fff">Salvar</button></div>';
     j.querySelector('[data-m]').textContent=comResposta
       ? 'WhatsApp com '+(cliente||'o cliente')+'. Isso guarda a data da última conversa com o cliente.'
-      : 'Contato feito com '+(cliente||'o cliente')+'. Tudo fica na ficha do cliente: o texto em “Contatos feitos” e a data em “Próximo retorno”.';
+      : 'Contato feito com '+(cliente||'o cliente')+(MOSTRAR_RETORNOS?'. Tudo fica na ficha do cliente: o texto em “Contatos feitos” e a data em “Próximo retorno”.':'. Fica na ficha do cliente, em “Contatos feitos”.');
     const sel=j.querySelector('[data-r]'), qual=j.querySelector('[data-q]'), erro=j.querySelector('[data-erro]');
     const px=j.querySelector('[data-px]'), dt=j.querySelector('[data-d]'), imp=j.querySelector('[data-i]');
     const sr=j.querySelector('[data-sr]');
@@ -2265,7 +2276,7 @@ function janelaContatoWhats(cliente, opcoes){
         proximo={data:'', oque:'', impedimento:''};
       } else if(daBaixa()){
         const d=sr.checked?'':String(dt.value||'');
-        if(!d && !sr.checked){ dt.style.borderColor='#C0392B'; mostrar('Escolha a data do próximo retorno ou marque “Sem retorno”', dt); return; }
+        if(MOSTRAR_RETORNOS && !d && !sr.checked){ dt.style.borderColor='#C0392B'; mostrar('Escolha a data do próximo retorno ou marque “Sem retorno”', dt); return; }
         if(d && d<hojeISO()){ dt.style.borderColor='#C0392B'; mostrar('A data do próximo retorno não pode ser antes de hoje.', dt); return; }
         if(!impedimentoDe(imp.value)){ mostrar('Escolha o impedimento (se nada segura o negócio, escolha "Nenhum").', imp); return; }
         const outroTxt=impedimentoOutroValido(imp.value, impOutro.value);
@@ -2288,16 +2299,18 @@ function janelaContatoWhats(cliente, opcoes){
 // Baixa o retorno pendente e grava o proximo (um negocio tem um retorno so,
 // o campo `retorno`) e o impedimento. `contatoFeitoEm` e o mesmo nos dois.
 function darBaixaNoRetorno(alvo, proximo){
-  alvo.retorno=proximo.data||'';
-  alvo.semRetorno=!!(proximo.semRetorno && !proximo.data);
+  if(MOSTRAR_RETORNOS){
+    alvo.retorno=proximo.data||'';
+    alvo.semRetorno=!!(proximo.semRetorno && !proximo.data);
+  }
   alvo.impedimento=proximo.impedimento||'';
   alvo.impedimentoOutro=impedimentoOutroValido(proximo.impedimento, proximo.impedimentoOutro);
   alvo.contatoFeitoEm=agoraISO(); alvo.contatoFeitoPor=usuario;
   alvo.atualizadoEm=agoraISO(); alvo.atualizadoPor=usuario;
 }
 function textoDoProximo(proximo){
-  if(!proximo) return '';
-  return ' · próximo contato: '+(proximo.data?fmtData(proximo.data):(proximo.semRetorno?'sem retorno':'sem data'));
+  if(!proximo || !MOSTRAR_RETORNOS) return '';
+  return ' · retorno: '+(proximo.data?fmtData(proximo.data):(proximo.semRetorno?'sem retorno':'sem data'));
 }
 function registrarResultadoWhats(id, resposta, obs, proximo){
   const o=ativos().find(function(x){ return x.id===id; });
@@ -2452,8 +2465,8 @@ function filtrados(semTemperatura){
   const busca=normTexto((document.getElementById('busca')||{}).value||'').trim();
   const vend=(podeGerenciar()||ehOrcamentista())?((document.getElementById('f-vendedor')||{}).value||''):'';
   const etapa=(view==='lista')?((document.getElementById('f-etapa')||{}).value||''):'__todas';
-  // Quadro e Lista mostram um funil por vez; Retornos e Lixeira, os dois.
-  const soDoFunil=(view==='funil'||view==='lista');
+  // Quadro, Lista e Follow-up mostram um funil por vez; Retornos e Lixeira, os dois.
+  const soDoFunil=(view==='funil'||view==='lista'||view==='followup');
   const per=periodoDaTela();
   return ativos().filter(function(o){
     if(soDoFunil && funilDoNegocio(o)!==funilAtual) return false;
@@ -2474,7 +2487,7 @@ function etapaPassaNoFiltro(o, filtro){
   return o.etapa===filtro;
 }
 // Retorno combinado e ainda aberto (negocio ganho ou perdido nao cobra).
-function retornoPendente(o){ return !!(o.retorno && tipoDe(o)==='aberta'); }
+function retornoPendente(o){ return !!(MOSTRAR_RETORNOS && o.retorno && tipoDe(o)==='aberta'); }
 
 function setFunil(f){
   if(funisQueVejo().indexOf(f)<0) f=funisQueVejo()[0];
@@ -2487,18 +2500,55 @@ function setFunil(f){
   const sel=document.getElementById('f-etapa'); if(sel) sel.value='';
   render();
 }
-function setView(v){
-  // A aba Parados (17/12/2026) saiu em 18/12/2026: decidiram manter os Retornos.
+// ---- RETORNOS (Vitor, 22/12/2026) ----
+// So a ABA saiu ("tira so a aba de RETORNOS, na ficha pode manter"). GUARDADA:
+// para voltar, MOSTRAR_ABA_RETORNOS=true. Sem a aba, o cartao e o aviso abrem a
+// Lista por Proximo contato (abrirRetornos).
+const MOSTRAR_ABA_RETORNOS=false;
+document.documentElement.classList.toggle('sem-aba-retornos', !MOSTRAR_ABA_RETORNOS);
+function abrirRetornos(soMeus){
+  if(MOSTRAR_ABA_RETORNOS){ setView('retornos'); return; }
+  const hoje=hojeISO(), selVend=document.getElementById('f-vendedor');
+  if(soMeus && selVend && podeGerenciar()){
+    selVend.value=usuarioLogin; if(selVend.value!==usuarioLogin) selVend.value='';
+  }
+  const vend=(podeGerenciar()||ehOrcamentista())?((selVend||{}).value||''):'';
+  // A Lista mostra um funil por vez: fica no atual se ele tem retorno a fazer.
+  const venc=ativos().filter(function(o){ return retornoPendente(o) && o.retorno<=hoje && (!vend || o.vendedor===vend); });
+  if(venc.length && !venc.some(function(o){ return funilDoNegocio(o)===funilAtual; })) setFunil(funilDoNegocio(venc[0]));
+  _tela.periodo='tudo'; _tela.de=''; _tela.ate='';
+  document.getElementById('f-periodo').value='tudo';
+  document.getElementById('busca').value='';
+  filtroTemperatura='';
+  document.getElementById('f-ordem').value='contato';
+  setView('lista');
+  document.getElementById('f-etapa').value='';
+  render();
+}
+// Chave geral do retorno, tambem GUARDADA. Desligada (false) somem o cartao, o
+// aviso e o Proximo retorno (ficha, janelas de contato, Lista, Relatorio e linha
+// do tempo), e a data deixa de ser obrigatoria. As datas ja gravadas (`retorno`, `semRetorno`)
+// NAO sao apagadas: desligado, nada aqui grava por cima delas.
+const MOSTRAR_RETORNOS=true;
+document.documentElement.classList.toggle('sem-retornos', !MOSTRAR_RETORNOS);
+if(!MOSTRAR_RETORNOS){ const op=document.querySelector('#f-ordem option[value="contato"]'); if(op) op.remove(); }
+function telaValida(v){
   if(v==='parados') v='retornos';
+  return (v==='retornos' && !MOSTRAR_ABA_RETORNOS)?'followup':v;
+}
+function setView(v){
+  v=telaValida(v);
   if(v==='lixeira' && !podeGerenciar()) v='funil';
   if(v==='solicitacoes' && String(papel||'').toLowerCase()!=='admin') v='funil';
+  if(v==='followup') _fuOrdem={};   // entrou na aba: refaz a ordem
   view=v;
   try{ localStorage.setItem('dalum-crm-view',v); }catch(e){}
-  ['funil','lista','retornos','relatorio','lixeira','solicitacoes'].forEach(function(x){
+  ['funil','lista','retornos','followup','relatorio','lixeira','solicitacoes'].forEach(function(x){
     const b=document.getElementById('vb-'+x); if(b) b.classList.toggle('active',x===v);
   });
   document.getElementById('cx-etapa').style.display=(v==='lista')?'':'none';
   document.getElementById('cx-ordem').style.display=(v==='lista')?'':'none';
+  document.getElementById('cx-followup').style.display=(v==='followup')?'':'none';
   mostrarFiltroPeriodo();
   render();
 }
@@ -2798,6 +2848,7 @@ function render(){
   if(!el) return;
   if(view==='lista') el.innerHTML=htmlCartoesTemperatura()+htmlLista();
   else if(view==='retornos') el.innerHTML=htmlRetornos();
+  else if(view==='followup') el.innerHTML=htmlFollowUp();
   else if(view==='lixeira') el.innerHTML=htmlLixeira();
   else if(view==='relatorio') el.innerHTML=htmlRelatorio();
   else if(view==='solicitacoes') el.innerHTML=htmlSolicitacoes();
@@ -2859,7 +2910,7 @@ function renderNumeros(){
   document.getElementById('numeros').innerHTML=
     card('var(--teal-dark)',emOrcamento.length,'Em orçamento',(faltaInfo.length?faltaInfo.length+' com falta de informação':'')+(per?(faltaInfo.length?' · ':'')+'entraram no período':''),"setFunil('orcamentos')")+
     card('var(--teal-dark)',abertos.length,'Em negociação',(fmtMoeda(somaAbertos)||'sem valor informado')+(per?' · entraram no período':' · total em aberto'),"setFunil('vendas')")+
-    card(venc.length?'var(--red)':'var(--gray-3)',venc.length,'Retornos para hoje',(venc.length?'incluindo atrasados · ':'nada pendente · ')+'todos os períodos',"setView('retornos')")+
+    (MOSTRAR_RETORNOS?card(venc.length?'var(--red)':'var(--gray-3)',venc.length,'Retornos para hoje',(venc.length?'incluindo atrasados · ':'nada pendente · ')+'todos os períodos',"abrirRetornos()"):'')+
     card('var(--teal-dark)',ganhosMes.length,'Fechados '+qual,fmtMoeda(somaGanhos)||'—',abrir('ganho'))+
     card('var(--teal-dark)',perdidosMes.length,'Perdidos '+qual,somaPerdidos?fmtMoeda(somaPerdidos):'',abrir('perdido'))+
     card('var(--teal-dark)',taxa,per?'Conversão no período':'Conversão (90 dias)',g90+' fechados · '+p90+' perdidos',"setView('relatorio')")+
@@ -2904,9 +2955,9 @@ function renderLembrete(){
       '<span style="margin-left:auto;color:var(--teal-dark);font-weight:600">Ver →</span></div>';
   }
   const meus=ativos().filter(function(o){ return o.vendedor===usuarioLogin && retornoPendente(o) && o.retorno<=hoje; });
-  if(meus.length && view!=='retornos'){
+  if(MOSTRAR_RETORNOS && meus.length && view!=='retornos'){
     const atras=meus.filter(function(o){ return o.retorno<hoje; }).length;
-    html+='<div class="lembrete" onclick="setView(\'retornos\')">🔔 <span><b>Você tem '+meus.length+' retorno'+(meus.length>1?'s':'')+' para fazer'+
+    html+='<div class="lembrete" onclick="abrirRetornos(true)">🔔 <span><b>Você tem '+meus.length+' retorno'+(meus.length>1?'s':'')+' para fazer'+
       '</b>'+(atras?' — '+atras+' atrasado'+(atras>1?'s':''):'')+'.</span><span style="margin-left:auto;color:var(--teal-dark);font-weight:600">Ver retornos →</span></div>';
   }
   // Passou do prazo de contato da coluna (Cadastros): so os DESTA pessoa.
@@ -2983,7 +3034,7 @@ function datasDoNegocio(o){
   const mudancas=(o.notas||[]).filter(function(n){ return n && n.tipo==='etapa' && n.ts; }).map(function(n){ return String(n.ts); }).sort();
   const etapa=diaDe(o.etapaDesde||mudancas.pop()||o.criadoEm);
   const contatos=[diaDe(o.contatoFeitoEm), diaDe(o.ultimaConversaEm)].filter(Boolean).sort();
-  return {entrada:entrada, etapa:etapa, contato:contatos.pop()||'', retorno:tipoDe(o)==='aberta' && /^\d{4}-\d{2}-\d{2}$/.test(String(o.retorno||''))?o.retorno:''};
+  return {entrada:entrada, etapa:etapa, contato:contatos.pop()||'', retorno:MOSTRAR_RETORNOS && tipoDe(o)==='aberta' && /^\d{4}-\d{2}-\d{2}$/.test(String(o.retorno||''))?o.retorno:''};
 }
 // Dias parado: desde o ultimo contato (ou a entrada, se nunca houve contato).
 function diasSemContato(o, hoje){
@@ -3121,8 +3172,8 @@ function htmlMural(){
       (soma?' · '+esc(fmtMoeda(soma)):'')+'<div class="neg-linha">Arraste um post-it para cá. A lista completa fica na Lista.</div></div>';
   }).join('')+'</div>';
   h+='<div class="legenda-lt"><b>Linha do tempo:</b><span><i style="background:'+COR_LT.entrada+'"></i>Entrada</span><span><i style="background:'+COR_LT.etapa+'"></i>Mudou para a etapa atual</span>'+
-    '<span><i style="background:'+COR_LT.contato+'"></i>Último contato</span><span><i style="background:'+COR_LT.retorno+'"></i>Próximo retorno</span>'+
-    '<span><i style="background:'+COR_LT.atrasado+'"></i>Retorno atrasado</span><span><b>┃</b> hoje</span><span style="color:'+COR_LT.atrasado+'">- - - parado sem contato ('+DIAS_SEM_CONTATO_ALERTA+'+ dias)</span></div>';
+    '<span><i style="background:'+COR_LT.contato+'"></i>Último contato</span>'+
+    (MOSTRAR_RETORNOS?'<span><i style="background:'+COR_LT.retorno+'"></i>Próximo retorno</span><span><i style="background:'+COR_LT.atrasado+'"></i>Retorno atrasado</span>':'')+'<span><b>┃</b> hoje</span><span style="color:'+COR_LT.atrasado+'">- - - parado sem contato ('+DIAS_SEM_CONTATO_ALERTA+'+ dias)</span></div>';
   h+='<div style="font-size:11.5px;color:var(--gray-4);margin-top:6px">No celular, abra o negócio e troque a etapa. Para passar para o funil de '+(funilAtual==='orcamentos'?'Vendas':'Orçamentos')+', abra a ficha e use <b>Enviar para</b>.</div>';
   return h;
 }
@@ -3147,7 +3198,7 @@ function fecharLinhaDoTempo(){
 }
 function eventosDoNegocio(o, hoje){
   const d=datasDoNegocio(o), ev=[];
-  let txtHoje='sem retorno marcado';
+  let txtHoje=MOSTRAR_RETORNOS?'sem retorno marcado':'';
   if(d.retorno && d.retorno<hoje) txtHoje='retorno atrasado há '+diasEntre(d.retorno, hoje)+' dia'+(diasEntre(d.retorno, hoje)>1?'s':'');
   else if(d.retorno) txtHoje='próximo retorno '+(d.retorno===hoje?'hoje':'em '+fmtData(d.retorno));
   ev.push({dia:hoje, cor:(d.retorno && d.retorno<hoje)?COR_LT.atrasado:'rgb(17,17,17)', titulo:'Hoje, '+ddmm(hoje), sub:txtHoje,
@@ -3180,7 +3231,7 @@ function htmlPainelLinhaDoTempo(o){
     }).join('')+'</div>'+
     '<div class="lado-btns">'+
       (numeroWhats(o.telefone)?'<button type="button" class="btn btn-whats btn-sm" onclick="whatsDoNegocio(ativos().find(function(x){return x.id===\''+id+'\';}))">WhatsApp</button>':'')+
-      (tipoDe(o)==='aberta'?'<button type="button" class="btn btn-outline btn-sm" onclick="registrarContatoDoPainel(\''+id+'\')" title="Anota o contato (data, quem fez e o que foi falado) e marca o próximo retorno">+ Registrar contato</button>':'')+
+      (tipoDe(o)==='aberta'?'<button type="button" class="btn btn-outline btn-sm" onclick="registrarContatoDoPainel(\''+id+'\')" title="Anota o contato (data, quem fez e o que foi falado)'+(MOSTRAR_RETORNOS?' e marca o próximo retorno':'')+'">+ Registrar contato</button>':'')+
       '<button type="button" class="btn btn-outline btn-sm" onclick="fecharLinhaDoTempo();abrirFicha(\''+id+'\')">Abrir ficha</button>'+
     '</div></div>';
 }
@@ -3543,7 +3594,7 @@ function htmlLista(){
     const simples=filtrados().sort(function(a,b){ return compararDaLista(a, b, ordemEscolhida||'entrada', hojeLista); });
     if(!simples.length) return vazio('Nada encontrado', ativos().length?'Mude a busca ou os filtros.':'Clique em <b>Novo negócio</b> para cadastrar o primeiro cliente.');
     return '<div class="tabela-cx"><table class="tab"><thead><tr>'+
-      '<th>Temp.</th><th>Cliente</th><th>Telefone</th><th>Etapa</th><th style="text-align:right">Valor</th><th>Próximo contato</th><th>Impedimento</th>'+
+      '<th>Temp.</th><th>Cliente</th><th>Telefone</th><th>Etapa</th><th style="text-align:right">Valor</th>'+(MOSTRAR_RETORNOS?'<th>Retorno</th>':'')+'<th>Impedimento</th>'+
       (comVendedorSimples?'<th>Vendedor</th>':'')+'<th>Entrada no CRM</th><th style="text-align:right" title="Dias desde que o lead entrou no CRM">Dias no CRM</th></tr></thead><tbody>'+
       simples.map(function(o){ return linhaDaLista(o, hojeLista, comVendedorSimples, '', false); }).join('')+
       '</tbody></table></div>'+
@@ -3559,7 +3610,7 @@ function htmlLista(){
   });
   if(!lista.length) return vazio('Nada encontrado', ativos().length?'Mude a busca ou os filtros.':'Clique em <b>Novo negócio</b> para cadastrar o primeiro cliente.');
   const comVendedor=(podeGerenciar()||ehOrcamentista());
-  const colunas=(comVendedor?10:9);
+  const colunas=(comVendedor?10:9)-(MOSTRAR_RETORNOS?0:1);
   const recolhidos=blocosRecolhidos();
   const blocos=ORDEM_TEMPERATURA.map(function(t){
     return {id:t, itens:lista.filter(function(o){ return temperaturaDoNegocio(o, hojeLista)===t; })};
@@ -3570,7 +3621,7 @@ function htmlLista(){
   // na ficha) e Ultima conversa; entraram Proximo contato e Impedimento.
   // 18/12/2026: entra a coluna Temp. no inicio.
   return '<div class="tabela-cx"><table class="tab"><thead><tr>'+
-    '<th>Temp.</th><th>Cliente</th><th>Telefone</th><th>Etapa</th><th style="text-align:right">Valor</th><th>Próximo contato</th><th>Impedimento</th>'+
+    '<th>Temp.</th><th>Cliente</th><th>Telefone</th><th>Etapa</th><th style="text-align:right">Valor</th>'+(MOSTRAR_RETORNOS?'<th>Retorno</th>':'')+'<th>Impedimento</th>'+
     (comVendedor?'<th>Vendedor</th>':'')+'<th>Entrada no CRM</th><th style="text-align:right" title="Dias desde que o lead entrou no CRM">Dias no CRM</th></tr></thead><tbody>'+
     blocos.filter(function(b){ return b.itens.length; }).map(function(b){
       const c=CORES_TEMPERATURA[b.id], info=temperaturaDe(b.id);
@@ -3624,8 +3675,7 @@ function linhaDaLista(o, hojeLista, comVendedor, estilo, tingida){
           (numeroWhats(o.telefone)?'<button type="button" class="whats-ic" style="vertical-align:middle;margin-left:4px" title="Abrir conversa no WhatsApp" aria-label="Abrir conversa no WhatsApp" onclick="whatsDaLista(event,\''+esc(o.id)+'\')">'+ICONE_WHATS+'</button>':'')+'</td>'+
         '<td>'+pillDe(o.etapa)+(o.motivoPerda?'<div class="neg-linha">'+esc(textoDoMotivo(o))+'</div>':'')+'</td>'+
         '<td style="white-space:nowrap;text-align:right">'+esc(textoDoValor(o, fmtMoeda, '—'))+'</td>'+
-        '<td style="white-space:nowrap"><span class="'+px.classe+'">'+esc(px.texto)+'</span>'+
-'</td>'+
+        (MOSTRAR_RETORNOS?'<td style="white-space:nowrap"><span class="'+px.classe+'">'+esc(px.texto)+'</span></td>':'')+
         '<td>'+(textoDoImpedimento(o)?esc(textoDoImpedimento(o)):'—')+'</td>'+
         (comVendedor?'<td>'+esc(o.vendedorNome||nomeDoVendedor(o.vendedor))+'</td>':'')+
         '<td style="white-space:nowrap">'+(o.criadoEm?esc(fmtData(o.criadoEm)):'—')+'</td>'+
@@ -3709,7 +3759,7 @@ async function retornoFeito(id){
     if(!alvo) return false;
     if(!Array.isArray(alvo.notas)) alvo.notas=[];
     alvo.notas.push({id:novoId(), ts:agoraISO(), por:usuario,
-      texto:'Retorno feito'+(r.obs?': '+r.obs:'')+
+      texto:(MOSTRAR_RETORNOS?'Retorno feito':'Contato feito')+(r.obs?': '+r.obs:'')+
         (r.mudanca && r.mudanca.porque?' · Motivo da perda ('+r.mudanca.motivoPerda+'): '+r.mudanca.porque:'')+
         (etapaNova && etapaNova.tipo!=='aberta'?'':textoDoProximo(r.proximo))});
     // A etapa vem antes da baixa: aplicarEtapa zera o impedimento da etapa antiga.
@@ -3719,8 +3769,136 @@ async function retornoFeito(id){
       if(etapaNova.tipo==='perdido'){ alvo.motivoPerda=r.mudanca.motivoPerda; alvo.motivoPerdaOutro=motivoOutroValido(r.mudanca.motivoPerda, r.mudanca.porque); }
     }
     darBaixaNoRetorno(alvo, r.proximo);
-  },{acao:'fez o retorno', alvo:alvoDoNegocio(o),
+  },{acao:MOSTRAR_RETORNOS?'fez o retorno':'registrou o contato', alvo:alvoDoNegocio(o),
      detalhe:[etapaNova?'etapa: '+etapaNova.nome:'', r.proximo.data?'próximo: '+fmtData(r.proximo.data):''].filter(Boolean).join(' · ')});
+}
+
+// ================= FOLLOW-UP (esboco do Vitor, 22/12/2026) =================
+// Quantos follow-ups ja foram feitos em cada negocio em aberto do funil
+// escolhido. Campo opcional `followUps` (numero; sem ele, 0), com
+// `followUpEm`/`followUpPor` do ultimo. Cada "+" tambem anota o contato na ficha
+// (nota tipo 'followup', com `numero`) e vale como contato feito, para sair dos
+// Parados (decisao do Vitor, 22/12/2026). Nao pergunta o que foi conversado.
+const LIMITE_FOLLOWUPS=999;
+function followUpsDe(o){
+  const n=Math.floor(Number(o&&o.followUps));
+  return n>0?Math.min(n, LIMITE_FOLLOWUPS):0;
+}
+function somarFollowUps(atual, quantos){ return Math.max(0, Math.min(LIMITE_FOLLOWUPS, atual+quantos)); }
+function anotarFollowUp(alvo, instante, quem, idNota){
+  const quando=new Date(instante).toISOString(), numero=somarFollowUps(followUpsDe(alvo), 1);
+  if(!Array.isArray(alvo.notas)) alvo.notas=[];
+  alvo.notas.push({id:idNota, ts:quando, por:quem, tipo:'followup', numero:numero, texto:'Follow-up nº '+numero+' feito',
+    contatoAntes:{em:alvo.contatoFeitoEm||'', por:alvo.contatoFeitoPor||''}});
+  alvo.followUps=numero;
+  alvo.followUpEm=quando; alvo.followUpPor=quem;
+  alvo.contatoFeitoEm=quando; alvo.contatoFeitoPor=quem;
+}
+// O "−" desfaz o ultimo se foi a propria pessoa, hoje (mesma regra das outras
+// anotacoes, no Worker). Senao o historico fica e a correcao e anotada.
+function tirarFollowUp(alvo, instante, quem, idNota){
+  const antes=followUpsDe(alvo);
+  if(!antes) return;
+  if(!Array.isArray(alvo.notas)) alvo.notas=[];
+  const feitos=function(){ return alvo.notas.filter(function(n){ return n && n.tipo==='followup' && n.numero>0; })
+    .sort(function(a,b){ return String(a.ts).localeCompare(String(b.ts)); }); };
+  const ultima=feitos().pop();
+  alvo.followUps=antes-1;
+  if(ultima && ultima.numero===antes && ultima.por===quem && diaPV(ultima.ts)===diaPV(instante)){
+    alvo.notas=alvo.notas.filter(function(n){ return n!==ultima; });
+    if(alvo.contatoFeitoEm===ultima.ts && ultima.contatoAntes){ alvo.contatoFeitoEm=ultima.contatoAntes.em||''; alvo.contatoFeitoPor=ultima.contatoAntes.por||''; }
+    const anterior=feitos().pop();
+    alvo.followUpEm=anterior?anterior.ts:''; alvo.followUpPor=anterior?anterior.por:'';
+  }else{
+    alvo.notas.push({id:idNota, ts:new Date(instante).toISOString(), por:quem, tipo:'followup', texto:'Contagem de follow-ups corrigida: de '+antes+' para '+(antes-1)});
+  }
+}
+// "3 follow-ups · último hoje, 22/12/2026 · por Fulano"
+function resumoFollowUp(o, hoje){
+  const n=followUpsDe(o);
+  if(!n) return 'Nenhum follow-up ainda';
+  const dia=diaDe(o.followUpEm), dias=dia?diasEntre(dia, hoje):0;
+  return n+(n===1?' follow-up':' follow-ups')+
+    (dia?' · último '+(dias<=0?'hoje':(dias===1?'ontem':'há '+dias+' dias'))+', '+fmtData(o.followUpEm):'')+
+    (dia && o.followUpPor?' · por '+o.followUpPor:'');
+}
+// Menos follow-ups primeiro; empate: o mais quente, depois o nome.
+function ordenarFollowUps(lista, contagem, hoje){
+  return lista.slice().sort(function(a,b){
+    return contagem(a)-contagem(b) ||
+      ORDEM_TEMPERATURA.indexOf(temperaturaDoNegocio(a,hoje))-ORDEM_TEMPERATURA.indexOf(temperaturaDoNegocio(b,hoje)) ||
+      String(a.cliente||'').localeCompare(String(b.cliente||''),'pt-BR');
+  });
+}
+// A ordem e a da entrada na aba: a linha nao pula de lugar enquanto se clica.
+let _fuOrdem={};
+// Cliques seguidos viram uma gravacao so. _fuSoma = o que falta gravar;
+// _fuTela = o numero mostrado enquanto a gravacao nao termina.
+let _fuSoma={}, _fuTela={}, _fuEspera={}, _fuGravando={};
+function mudarFollowUp(id, quantos){
+  if(recusarSeConsulta()) return;
+  const o=ativos().find(function(x){ return x.id===id; });
+  if(!o) return;
+  if(!podeEditarNegocio(o)){ aviso('Sem permissão','Você não pode alterar este negócio.'); return; }
+  const antes=(id in _fuTela)?_fuTela[id]:followUpsDe(o), depois=somarFollowUps(antes, quantos);
+  if(depois===antes) return;
+  _fuTela[id]=depois;
+  _fuSoma[id]=(_fuSoma[id]||0)+(depois-antes);
+  const el=document.getElementById('fu-'+id); if(el) el.textContent=String(depois);
+  clearTimeout(_fuEspera[id]);
+  _fuEspera[id]=setTimeout(function(){ gravarFollowUp(id); }, 700);
+}
+async function gravarFollowUp(id){
+  if(_fuGravando[id]) return;   // quando a de agora terminar, grava o resto
+  const soma=_fuSoma[id]||0;
+  delete _fuSoma[id];
+  if(soma){
+    _fuGravando[id]=true;
+    try{
+      await alterar(function(base){
+        const alvo=(base.oportunidades||[]).find(function(x){ return x.id===id; });
+        if(!alvo || !podeEditarNegocio(alvo)) return false;   // o dono pode ter mudado
+        // Um milesimo entre um e outro: cada anotacao tem a sua hora e a ordem fica certa.
+        const instante=Date.now();
+        for(let k=0; k<Math.abs(soma); k++) (soma>0?anotarFollowUp:tirarFollowUp)(alvo, instante+k, usuario, novoId());
+        alvo.atualizadoEm=agoraISO(); alvo.atualizadoPor=usuario;
+      });
+    }finally{ delete _fuGravando[id]; }
+  }
+  if(_fuSoma[id]){ gravarFollowUp(id); return; }
+  delete _fuTela[id];
+  if(view==='followup') render();
+}
+function linhaFollowUp(o){
+  const id=esc(o.id), nome=esc(o.cliente||'—'), n=(o.id in _fuTela)?_fuTela[o.id]:followUpsDe(o);
+  const pode=podeEditarNegocio(o);
+  return '<div class="linha-ret">'+
+    '<div class="quem" onclick="abrirFicha(\''+id+'\')"><span class="neg-nome">'+nome+'</span>'+iconeTemperatura(o)+' '+pillDe(o.etapa)+linhaDoVendedor(o)+
+      '<div class="neg-linha">🔁 '+esc(resumoFollowUp(o, hojeISO()))+'</div></div>'+
+    (numeroWhats(o.telefone)?'<button class="btn btn-whats btn-sm" onclick="whatsDoNegocio(ativos().find(function(x){return x.id===\''+id+'\';}))">WhatsApp</button>':'')+
+    '<span class="fu-conta">'+(pode?'<button class="btn btn-outline btn-sm" onclick="mudarFollowUp(\''+id+'\',-1)" aria-label="Tirar um follow-up de '+nome+'">−</button>':'')+
+      '<b id="fu-'+id+'" title="Follow-ups feitos" aria-live="polite">'+n+'</b>'+
+      (pode?'<button class="btn btn-outline btn-sm" onclick="mudarFollowUp(\''+id+'\',1)" aria-label="Somar um follow-up para '+nome+'">+</button>':'')+'</span>'+
+  '</div>';
+}
+function htmlFollowUp(){
+  const hoje=hojeISO();
+  const abertos=filtrados().filter(function(o){ return tipoDe(o)==='aberta'; });
+  const contagem=function(o){ if(!(o.id in _fuOrdem)) _fuOrdem[o.id]=followUpsDe(o); return _fuOrdem[o.id]; };
+  const frio=function(o){ return temperaturaDoNegocio(o, hoje)==='frio'; };
+  // Filtro no lugar do Periodo (pedido do Vitor, 22/12/2026).
+  const situacao=(document.getElementById('f-followup')||{}).value||'';
+  const grupos=[
+    ['Negócios em aberto','Quentes e mornos', situacao==='parado'?[]:abertos.filter(function(o){ return !frio(o); })],
+    ['Negócios parados','Frios: há muito tempo sem mudar de etapa', situacao==='aberto'?[]:abertos.filter(frio)]
+  ].filter(function(g){ return g[2].length; });
+  if(!grupos.length) return situacao?vazio(situacao==='parado'?'Nenhum negócio parado':'Nenhum negócio em aberto','Troque o filtro <b>Etapa</b> para <b>Todos</b> para ver os outros.')
+    :vazio('Nenhum negócio em aberto','Os negócios em aberto deste funil aparecem aqui.');
+  return grupos.map(function(g){
+    const total=g[2].reduce(function(s,o){ return s+followUpsDe(o); },0), sem=g[2].filter(function(o){ return !followUpsDe(o); }).length;
+    return '<div class="bloco"><div class="bloco-head"><span>'+g[0]+' <small class="fu-sub">· '+g[1]+' · '+total+(total===1?' follow-up feito':' follow-ups feitos')+(sem?' · '+sem+' sem nenhum':'')+'</small></span><span>'+g[2].length+'</span></div><div class="bloco-body">'+
+      ordenarFollowUps(g[2], contagem, hoje).map(linhaFollowUp).join('')+'</div></div>';
+  }).join('');
 }
 
 function htmlLixeira(){
@@ -3765,7 +3943,7 @@ function dataDoFiltroDePeriodo(o){
 }
 let _tela={periodo:'tudo', de:'', ate:''};
 function periodoDaTela(){
-  if(view==='relatorio' || view==='lixeira' || _tela.periodo==='tudo') return null;
+  if(view==='relatorio' || view==='lixeira' || view==='followup' || _tela.periodo==='tudo') return null;
   return periodoDe(_tela);
 }
 function mudarPeriodoTela(campo, valor){
@@ -3777,7 +3955,7 @@ function mudarPeriodoTela(campo, valor){
 function mostrarFiltroPeriodo(){
   const sel=document.getElementById('f-periodo'), box=document.getElementById('f-periodo-datas');
   if(!sel||!box) return;
-  const vale=(view!=='relatorio' && view!=='lixeira' && view!=='solicitacoes');
+  const vale=(view!=='relatorio' && view!=='lixeira' && view!=='solicitacoes' && view!=='followup');
   document.getElementById('cx-periodo').style.display=vale?'':'none';
   box.style.display=(vale && _tela.periodo==='pers')?'inline-flex':'none';
   document.getElementById('f-periodo-de').value=_tela.de||'';
@@ -3894,7 +4072,7 @@ function htmlRelatorio(){
     const faltaValorPerdido=perdidos.filter(function(x){ return !(Number(x.o.valor)>0); }).map(function(x){ return x.o; });
     if(faltaValorPerdido.length) avisosRel.push([faltaValorPerdido, ' perdido(s) sem valor: o valor dos perdidos fica menor do que foi.']);
     const semData=abertosTab.filter(function(o){ return !o.retorno && !semRetornoMarcado(o); });
-    if(semData.length) avisosRel.push([semData, ' em aberto sem data de próximo contato.']);
+    if(MOSTRAR_RETORNOS && semData.length) avisosRel.push([semData, ' em aberto sem data de retorno.']);
     const semImpedimento=abertosTab.filter(function(o){ return !impedimentoDe(o.impedimento); });
     if(semImpedimento.length) avisosRel.push([semImpedimento, ' em aberto sem impedimento marcado.']);
     if(avisosRel.length){
@@ -3918,7 +4096,7 @@ function htmlRelatorio(){
     const total=l.reduce(function(t,o){ return t+(Number(o.valor)||0); },0);
     h+='<div class="bloco rel-grupo"><div class="bloco-head"><span><b>Negócios em aberto</b> · '+l.length+' negócio'+(l.length>1?'s':'')+(total?' · '+valorInteiro(total):'')+'</span></div>'+
       '<div class="tabela-cx" style="box-shadow:none"><table class="tab rel-tab"><thead><tr>'+
-      '<th class="c-cli">Cliente</th><th class="c-etapa">Etapa</th><th class="c-ctx">Observações</th><th class="c-vend">Vendedora</th><th class="c-val" style="text-align:right">Valor</th><th class="c-px">Próximo contato</th><th class="c-imp">Impedimento</th></tr></thead><tbody>'+
+      '<th class="c-cli">Cliente</th><th class="c-etapa">Etapa</th><th class="c-ctx">Observações</th><th class="c-vend">Vendedora</th><th class="c-val" style="text-align:right">Valor</th>'+(MOSTRAR_RETORNOS?'<th class="c-px">Retorno</th>':'')+'<th class="c-imp">Impedimento</th></tr></thead><tbody>'+
       l.map(function(o){
         const rc=resumoDoContexto(o), px=proximoContato(o, hojeRel);
         return '<tr onclick="abrirFicha(\''+esc(o.id)+'\')">'+celCliente(o)+
@@ -3928,7 +4106,7 @@ function htmlRelatorio(){
             :'<span class="rel-vazio">Sem observações</span>')+'</td>'+
           '<td>'+nomeVend(o)+'</td>'+
           '<td style="white-space:nowrap;text-align:right"><b>'+esc(valorDoNegocioRel(o))+'</b></td>'+
-          '<td><span class="'+px.classe+'">'+esc(px.texto)+'</span></td>'+
+          (MOSTRAR_RETORNOS?'<td><span class="'+px.classe+'">'+esc(px.texto)+'</span></td>':'')+
           '<td>'+(textoDoImpedimento(o)?esc(textoDoImpedimento(o)):'—')+'</td></tr>';
       }).join('')+'</tbody></table></div></div>';
   }
@@ -3940,7 +4118,7 @@ function htmlRelatorio(){
     const total=l.reduce(function(t,o){ return t+(Number(o.valor)||0); },0);
     h+='<div class="bloco rel-grupo"><div class="bloco-head"><span><b>'+esc(e?e.nome:'Sem etapa')+'</b> · '+l.length+' negócio'+(l.length>1?'s':'')+(total?' · '+valorInteiro(total):'')+'</span></div>'+
       '<div class="tabela-cx" style="box-shadow:none"><table class="tab rel-tab"><thead><tr>'+
-      '<th class="c-cli">Cliente</th><th class="c-ctx">Observações</th><th class="c-vend">Vendedora</th><th class="c-val" style="text-align:right">Valor</th><th class="c-px">Próximo contato</th><th class="c-imp">Impedimento</th></tr></thead><tbody>'+
+      '<th class="c-cli">Cliente</th><th class="c-ctx">Observações</th><th class="c-vend">Vendedora</th><th class="c-val" style="text-align:right">Valor</th>'+(MOSTRAR_RETORNOS?'<th class="c-px">Retorno</th>':'')+'<th class="c-imp">Impedimento</th></tr></thead><tbody>'+
       l.map(function(o){
         const rc=resumoDoContexto(o), px=proximoContato(o, hojeRel);
         return '<tr onclick="abrirFicha(\''+esc(o.id)+'\')">'+celCliente(o)+
@@ -3949,7 +4127,7 @@ function htmlRelatorio(){
             :'<span class="rel-vazio">Sem observações</span>')+'</td>'+
           '<td>'+nomeVend(o)+'</td>'+
           '<td style="white-space:nowrap;text-align:right"><b>'+esc(valorDoNegocioRel(o))+'</b></td>'+
-          '<td><span class="'+px.classe+'">'+esc(px.texto)+'</span></td>'+
+          (MOSTRAR_RETORNOS?'<td><span class="'+px.classe+'">'+esc(px.texto)+'</span></td>':'')+
           '<td>'+(textoDoImpedimento(o)?esc(textoDoImpedimento(o)):'—')+'</td></tr>';
       }).join('')+'</tbody></table></div></div>';
   });
@@ -4418,7 +4596,7 @@ function renderNotas(o){
     const tp=tipoDeContato(n.tipo);
     let q=n.ts; try{ q=new Date(n.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){}
     const mexe=!nova && o && notaEditavel(n);
-    return '<div class="nota"><span title="'+esc(tp.nome)+'">'+tp.icone+'</span> '+(n.tipo?'<b style="font-size:11.5px;color:var(--gray-5)">'+esc(tp.nome)+':</b> ':'')+esc(n.texto)+
+    return '<div class="nota"><span title="'+esc(tp.nome)+'">'+tp.icone+'</span> '+(n.tipo && n.tipo!=='followup'?'<b style="font-size:11.5px;color:var(--gray-5)">'+esc(tp.nome)+':</b> ':'')+esc(n.texto)+
       '<div class="nota-quem">'+esc(n.por||'')+' · '+esc(q)+(n.editadaEm?' · corrigida':'')+(nova?' · <b style="color:var(--amber)">será salva ao clicar em Salvar</b>':'')+
       (mexe?' · <a href="#" onclick="event.preventDefault();corrigirNota(\''+esc(n.id)+'\')" title="Corrigir (só hoje)">✏️ corrigir</a>'+
             ' · <a href="#" onclick="event.preventDefault();apagarNota(\''+esc(n.id)+'\')" title="Apagar (só hoje)">🗑 apagar</a>':'')+
@@ -4432,6 +4610,7 @@ function renderNotas(o){
 // Worker, que e quem segura de verdade (crmJuntarNotas).
 function diaPV(ts){ const t=new Date(ts).getTime(); return isFinite(t)?new Date(t-4*3600e3).toISOString().slice(0,10):''; }
 function notaEditavel(n){
+  if(n && n.tipo==='followup') return false;   // corrige no "−" da aba Follow-up, junto com a contagem
   return !!n && !TIPOS_DO_SISTEMA[n.tipo] && String(n.por||'')===String(usuario||'') && diaPV(n.ts)===diaPV(Date.now());
 }
 async function corrigirNota(id){
@@ -4476,6 +4655,7 @@ const TIPOS_DE_CONTATO=[
   {id:'email',    nome:'E-mail',    icone:'✉️', escolhe:true},
   {id:'reuniao',  nome:'Reunião',   icone:'👥', escolhe:true},
   {id:'visita',   nome:'Visita',    icone:'📍', escolhe:true},
+  {id:'followup', nome:'Follow-up', icone:'🔁'},
   {id:'etapa',    nome:'Mudança de etapa', icone:'➡️'},
   {id:'anexo',    nome:'Anexo',     icone:'📎'},
   {id:'criacao',  nome:'Criação',   icone:'✨'}
@@ -5338,6 +5518,7 @@ function marcarSemRetorno(){
   dt.style.opacity=cx.checked?'.5':'';
 }
 function lerFicha(){
+  const guardado=(dados.oportunidades||[]).find(function(x){ return x.id===fichaId; })||{};   // Retornos desligados: a data fica como esta
   const v=function(id){ return String(document.getElementById(id).value||'').trim(); };
   return {
     cliente:v('o-cliente'), telefone:v('o-telefone'), email:v('o-email'),
@@ -5345,8 +5526,8 @@ function lerFicha(){
     interesse:document.getElementById('o-interesse').value.trim(),
     valor:lerValor(v('o-valor')), etapa:v('o-etapa'), motivoPerda:v('o-motivo'), motivoPerdaOutro:motivoOutroValido(v('o-motivo'), v('o-motivo-outro')),
     valorACombinar:!!(document.getElementById('o-valor-combinar').checked && !(Number(lerValor(v('o-valor')))>0)),
-    retorno:(document.getElementById('o-sem-retorno').checked?'':v('o-retorno')),
-    semRetorno:!!(fichaId && document.getElementById('o-sem-retorno').checked && !v('o-retorno')), retornoOQue:v('o-retorno-oque'), impedimento:(impedimentoDe(v('o-impedimento'))?v('o-impedimento'):''), impedimentoOutro:impedimentoOutroValido(v('o-impedimento'), v('o-impedimento-outro')),
+    retorno:!MOSTRAR_RETORNOS?(guardado.retorno||''):(document.getElementById('o-sem-retorno').checked?'':v('o-retorno')),
+    semRetorno:!MOSTRAR_RETORNOS?!!guardado.semRetorno:!!(fichaId && document.getElementById('o-sem-retorno').checked && !v('o-retorno')), retornoOQue:v('o-retorno-oque'), impedimento:(impedimentoDe(v('o-impedimento'))?v('o-impedimento'):''), impedimentoOutro:impedimentoOutroValido(v('o-impedimento'), v('o-impedimento-outro')),
     obs:document.getElementById('o-obs').value.trim(),
     vendedor:(podeGerenciar()||ehOrcamentista())?v('o-vendedor'):usuarioLogin,
     autorizaContato:document.getElementById('o-autoriza').checked,
@@ -5402,7 +5583,7 @@ async function salvarFicha(){
   // Proximo retorno obrigatorio em negocio em aberto (pedido do Vitor,
   // 18/12/2026). Data no passado so passa se ja estava gravada assim (os
   // negocios atuais mantem a data que tem).
-  if(!jaAnonimizado && etapaDe(f.etapa).tipo==='aberta'){
+  if(MOSTRAR_RETORNOS && !jaAnonimizado && etapaDe(f.etapa).tipo==='aberta'){
     if(!f.retorno && !f.semRetorno){ aviso('Falta a data do próximo retorno', fichaId?'Escolha a data do próximo retorno ou marque “Sem retorno”.':'Escolha a data do próximo retorno.'); focarNaFicha('o-retorno'); return; }
     const antes=fichaId?(((dados.oportunidades||[]).find(function(x){ return x.id===fichaId; })||{}).retorno||''):'';
     if(f.retorno && f.retorno<hojeISO() && f.retorno!==antes){ aviso('Data no passado','A data do próximo retorno não pode ser antes de hoje.'); focarNaFicha('o-retorno'); return; }
@@ -6077,7 +6258,7 @@ function abrirApp(nome,papelDoUsuario,login){
   document.getElementById('btn-sair').style.display='';
   aplicarPermissoes();
   lerLocal();
-  try{ const v=localStorage.getItem('dalum-crm-view'); if(v) view=v; }catch(e){}
+  try{ const v=localStorage.getItem('dalum-crm-view'); if(v) view=telaValida(v); }catch(e){}
   try{ const fz=localStorage.getItem('dalum-crm-funil'); if(fz) funilAtual=fz; }catch(e){}
   setFunil(funilAtual);
   setView(view);
